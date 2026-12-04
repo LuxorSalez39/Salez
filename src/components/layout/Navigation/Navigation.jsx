@@ -17,7 +17,8 @@ export default function Navigation() {
     { id: 'map', label: t('nav.map'), to: '/map', icon: Map },
   ]
 
-  const isActive = (to) => (to === '/' ? location.pathname === '/' : location.pathname.startsWith(to))
+  const isActive = (to) =>
+    to === '/' ? location.pathname === '/' : location.pathname.startsWith(to)
 
   return (
     <>
@@ -27,12 +28,28 @@ export default function Navigation() {
             <Logo />
           </Link>
           <div className="navigation__actions">
-            <button type="button" className="navigation__icon-button navigation__lang-button" aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'} title={locale === 'ar' ? 'English' : 'العربية'} onClick={toggleLocale}>
+            <button
+              type="button"
+              className="navigation__icon-button navigation__lang-button"
+              aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+              title={locale === 'ar' ? 'English' : 'العربية'}
+              onClick={toggleLocale}
+            >
               <Languages aria-hidden="true" size={18} strokeWidth={1.8} />
               <span className="navigation__lang-label">{locale === 'ar' ? 'EN' : 'AR'}</span>
             </button>
-            <button type="button" className="navigation__icon-button" aria-label={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')} title={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')} onClick={toggleTheme}>
-              {theme === 'dark' ? <Sun aria-hidden="true" size={18} strokeWidth={1.8} /> : <Moon aria-hidden="true" size={18} strokeWidth={1.8} />}
+            <button
+              type="button"
+              className="navigation__icon-button"
+              aria-label={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
+              title={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? (
+                <Sun aria-hidden="true" size={18} strokeWidth={1.8} />
+              ) : (
+                <Moon aria-hidden="true" size={18} strokeWidth={1.8} />
+              )}
             </button>
           </div>
         </div>
@@ -43,11 +60,27 @@ export default function Navigation() {
           <Logo />
         </Link>
         <div className="mobile-topbar__actions">
-          <button type="button" className="mobile-topbar__btn mobile-topbar__btn--lang" aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'} title={locale === 'ar' ? 'English' : 'العربية'} onClick={toggleLocale}>
+          <button
+            type="button"
+            className="mobile-topbar__btn mobile-topbar__btn--lang"
+            aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+            title={locale === 'ar' ? 'English' : 'العربية'}
+            onClick={toggleLocale}
+          >
             {locale === 'ar' ? 'EN' : 'AR'}
           </button>
-          <button type="button" className="mobile-topbar__btn" aria-label={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')} title={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')} onClick={toggleTheme}>
-            {theme === 'dark' ? <Sun size={18} strokeWidth={1.8} /> : <Moon size={18} strokeWidth={1.8} />}
+          <button
+            type="button"
+            className="mobile-topbar__btn"
+            aria-label={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
+            title={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? (
+              <Sun size={18} strokeWidth={1.8} />
+            ) : (
+              <Moon size={18} strokeWidth={1.8} />
+            )}
           </button>
         </div>
       </div>
@@ -58,7 +91,13 @@ export default function Navigation() {
             const Icon = item.icon
             const active = isActive(item.to)
             return (
-              <NavLink key={item.id} to={item.to} className={`bottom-nav__item${active ? ' bottom-nav__item--active' : ''}`} aria-current={active ? 'page' : undefined} end={item.to === '/'}>
+              <NavLink
+                key={item.id}
+                to={item.to}
+                className={`bottom-nav__item${active ? ' bottom-nav__item--active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                end={item.to === '/'}
+              >
                 <Icon className="bottom-nav__icon" aria-hidden="true" size={22} strokeWidth={1.8} />
                 <span className="bottom-nav__label">{item.label}</span>
               </NavLink>

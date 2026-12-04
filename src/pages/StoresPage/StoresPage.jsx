@@ -2,13 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { useLocale } from '../../context/LocaleContext'
-import { CATEGORIES, LOCATIONS } from '../../data/categories'
-import {
-  filterStores,
-  parseStoreFilters,
-  sortStores,
-  writeStoreFiltersToParams,
-} from '../../utils/discovery'
+import { filterStores, parseStoreFilters, sortStores, writeStoreFiltersToParams } from '../../utils/discovery'
+import { catalogService } from '../../services/catalogService'
 import StoreCard from '../../components/stores/StoreCard/StoreCard'
 import EmptyState from '../../components/common/EmptyState/EmptyState'
 import SelectMenu from '../../components/ui/SelectMenu/SelectMenu'
@@ -27,11 +22,42 @@ export default function StoresPage() {
   const [search, setSearch] = useState(filters.q)
   const [prevQ, setPrevQ] = useState(filters.q)
   const debouncedSearch = useDebounce(search)
+  const [allStores, setAllStores] = useState([])
+  const [allDeals, setAllDeals] = useState([])
+  const [categories, setCategories] = useState([])
+  const [locations, setLocations] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   if (filters.q !== prevQ) {
     setPrevQ(filters.q)
     setSearch(filters.q)
   }
+
+  const [reloadToken, setReloadToken] = useState(0)
+  const retry = () => { setError(null); setLoading(true); setReloadToken((n) => n + 1) }
+
+  useEffect(() => {
+    const aliveRef = { current: true }
+    ;(async () => {
+      try {
+        const [sData, dData, cData, lData] = await Promise.all([
+          catalogService.getStores(),
+          catalogService.getDeals(),
+          catalogService.getCategories(),
+          catalogService.getLocations(),
+        ])
+        if (!aliveRef.current) return
+        setAllStores(Array.isArray(sData) ? sData : []); setAllDeals(Array.isArray(dData) ? dData : []); setCategories(Array.isArray(cData) ? cData : []); setLocations(Array.isArray(lData) ? lData : [])
+        setError(null)
+      } catch (err) {
+        if (aliveRef.current) setError(err?.message || 'Failed to load stores')
+      } finally {
+        if (aliveRef.current) setLoading(false)
+      }
+    })()
+    return () => { aliveRef.current = false }
+  }, [reloadToken])
 
   useEffect(() => {
     const nextFilters = { ...filters, q: debouncedSearch.trim() }
@@ -54,13 +80,14 @@ export default function StoresPage() {
     setParams(next, { replace: true })
   }
 
-  const filtered = useMemo(() => sortStores(filterStores(undefined, filters, locale), filters.sort), [filters, locale])
+  const lookups = useMemo(() => ({ categories, locations }), [categories, locations])
+  const filtered = useMemo(() => sortStores(filterStores(allStores, filters, locale, allDeals, lookups), filters.sort), [allStores, filters, locale, allDeals, lookups])
 
   const activeChips = []
   if (filters.q) activeChips.push({ key: 'q', label: `${locale === 'ar' ? 'بحث' : 'Search'}: ${filters.q}`, clear: () => setFilter('q', '') })
   if (filters.category !== 'all') activeChips.push({ key: 'category', label: t(`categories.${filters.category}`), clear: () => setFilter('category', 'all') })
   if (filters.location !== 'all') {
-    const loc = LOCATIONS.find((l) => l.id === filters.location)
+    const loc = locations.find((l) => l.id === filters.location)
     activeChips.push({ key: 'location', label: loc ? (locale === 'ar' ? loc.nameAr : loc.nameEn) : filters.location, clear: () => setFilter('location', 'all') })
   }
 
@@ -89,7 +116,7 @@ export default function StoresPage() {
         <div className="stores-page__toolbar-actions">
           <select className="input select stores-page__select" value={filters.location} onChange={(e) => setFilter('location', e.target.value)} aria-label={t('stores.neighborhood')}>
             <option value="all">{t('stores.neighborhood')}: {t('filters.all')}</option>
-            {LOCATIONS.map((l) => <option key={l.id} value={l.id}>{locale === 'ar' ? l.nameAr : l.nameEn}</option>)}
+            {locations.map((l) => <option key={l.id} value={l.id}>{locale === 'ar' ? l.nameAr : l.nameEn}</option>)}
           </select>
           <SelectMenu className="stores-page__sort" value={filters.sort} options={sortOptions} onChange={(value) => setFilter('sort', value)} ariaLabel={t('stores.sortBy')} />
         </div>
@@ -97,7 +124,7 @@ export default function StoresPage() {
 
       <div className="container stores-page__cats">
         <button type="button" className={`chip${filters.category === 'all' ? ' chip--active' : ''}`} onClick={() => setFilter('category', 'all')}>{t('categories.all')}</button>
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <button key={c.id} type="button" className={`chip${filters.category === c.id ? ' chip--active' : ''}`} onClick={() => setFilter('category', c.id)}>{locale === 'ar' ? c.nameAr : c.nameEn}</button>
         ))}
       </div>
@@ -116,7 +143,11 @@ export default function StoresPage() {
       ) : null}
 
       <div className="container">
-        {filtered.length ? (
+        {error ? (
+          <EmptyState title={locale === 'ar' ? '???? ????? ???????' : 'Could not load stores'} text={locale === 'ar' ? '???? ?? ??????? ?? ???? ??? ????.' : 'Check your connection and try again.'} actionLabel={locale === 'ar' ? '????? ????????' : 'Try again'} onAction={retry} />
+        ) : loading ? (
+          <div className="stores-page__grid">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="store-card skeleton" style={{minHeight:220}} />)}</div>
+        ) : filtered.length ? (
           <div className="stores-page__grid">
             {filtered.map((s) => (
               <StoreCard

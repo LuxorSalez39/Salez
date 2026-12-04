@@ -1,8 +1,11 @@
-import { ArrowUpRight, MapPin } from 'lucide-react'
+﻿import { ArrowUpRight, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { useLocale } from '../../../context/LocaleContext'
 import Badge from '../../ui/Badge/Badge'
 import './StoreCard.css'
+
+const FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#E9E1D5"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#8A7B67" font-family="Arial,sans-serif" font-size="18">SALEZ</text></svg>')
 
 export default function StoreCard({
   image,
@@ -19,6 +22,7 @@ export default function StoreCard({
   className = '',
 }) {
   const { t } = useLocale()
+  const [imgSrc, setImgSrc] = useState(image || '')
   const classes = ['store-card', featured ? 'store-card--featured' : '', className]
     .filter(Boolean)
     .join(' ')
@@ -28,15 +32,16 @@ export default function StoreCard({
   return (
     <article className={classes}>
       <div className="store-card__media">
-        {image ? (
+        {imgSrc ? (
           <img
             className="store-card__image"
-            src={image}
+            src={imgSrc}
             alt={imageAlt ?? `${name}`}
             loading="lazy"
             decoding="async"
             width="160"
             height="160"
+            onError={() => setImgSrc(FALLBACK)}
           />
         ) : (
           <span className="store-card__monogram" aria-hidden="true">

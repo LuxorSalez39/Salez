@@ -1,8 +1,4 @@
-import { categories, dealTypes, locations } from '../data/categories'
-import { stores } from '../data/stores'
-import { deals } from '../data/deals'
-
-export const DEAL_SORT_OPTIONS = ['newest', 'discount', 'price-low', 'price-high', 'ending']
+﻿export const DEAL_SORT_OPTIONS = ['newest', 'discount', 'price-low', 'price-high', 'ending']
 export const STORE_SORT_OPTIONS = ['active-deals', 'name']
 
 export function normalizeText(value = '') {
@@ -25,34 +21,30 @@ function includesQuery(haystack, query) {
   return normalizeText(haystack).includes(query)
 }
 
-function getStore(storeId) {
-  return stores.find((store) => store.id === storeId)
-}
-
-function getCategoryName(id, locale) {
-  const category = categories.find((item) => item.id === id)
+function getCategoryName(id, locale, cats = []) {
+  const category = cats.find((item) => item.id === id)
   if (!category) return ''
   return locale === 'ar' ? category.nameAr : category.nameEn
 }
 
-function getDealTypeName(id, locale) {
-  const type = dealTypes.find((item) => item.id === id)
+function getDealTypeName(id, locale, types = []) {
+  const type = types.find((item) => item.id === id)
   if (!type) return ''
   return locale === 'ar' ? type.nameAr : type.nameEn
 }
 
-function getLocationName(id, locale) {
-  const location = locations.find((item) => item.id === id)
+function getLocationName(id, locale, locs = []) {
+  const location = locs.find((item) => item.id === id)
   if (!location) return ''
   return locale === 'ar' ? location.nameAr : location.nameEn
 }
 
-export function getStoreActiveDealsCount(storeId, allDeals = deals) {
+export function getStoreActiveDealsCount(storeId, allDeals = []) {
   return allDeals.filter((deal) => deal.storeId === storeId && deal.isActive !== false).length
 }
 
-export function enrichDeal(deal, locale = 'en') {
-  const store = getStore(deal.storeId)
+export function enrichDeal(deal, locale = 'en', allStores = []) {
+  const store = allStores.find((s) => s.id === deal.storeId)
   const originalPrice = deal.originalPrice ?? deal.oldPrice ?? 0
   const discountPercent = deal.discountPercent ?? deal.discount ?? 0
   return {
@@ -60,7 +52,7 @@ export function enrichDeal(deal, locale = 'en') {
     title: locale === 'ar' ? deal.titleAr : deal.titleEn || deal.title,
     titleEn: deal.titleEn || deal.title || '',
     titleAr: deal.titleAr || '',
-    storeName: locale === 'ar' ? store?.nameAr : store?.nameEn || store?.name || '',
+    storeName: locale === 'ar' ? (store?.nameAr || '') : (store?.nameEn || store?.name || ''),
     storeNameEn: store?.nameEn || store?.name || '',
     storeNameAr: store?.nameAr || '',
     brand: deal.brand || store?.brand || '',
@@ -96,20 +88,6 @@ export function parseDealFilters(params) {
   }
 }
 
-export function hasDealFilters(filters) {
-  return Boolean(
-    filters.q ||
-    filters.category !== 'all' ||
-    filters.gender !== 'all' ||
-    filters.minPrice ||
-    filters.maxPrice ||
-    filters.minDiscount !== 'all' ||
-    filters.dealType !== 'all' ||
-    filters.store !== 'all' ||
-    filters.location !== 'all'
-  )
-}
-
 export function countActiveDealFilters(filters) {
   let count = 0
   if (filters.q) count += 1
@@ -135,17 +113,19 @@ function matchesMinDiscount(deal, minDiscount) {
   return Number(deal.discountPercent || 0) >= Number(minDiscount)
 }
 
-export function filterDeals(allDeals = deals, filters, locale = 'en') {
+export function filterDeals(allDeals = [], filters, locale = 'en', allStores = [], lookups = {}) {
   const q = normalizeText(filters.q)
+  const cats = lookups.categories || []
+  const types = lookups.dealTypes || []
   return allDeals
     .filter((deal) => deal.isActive !== false)
-    .map((deal) => enrichDeal(deal, locale))
+    .map((deal) => enrichDeal(deal, locale, allStores))
     .filter((deal) => {
       if (q) {
         const haystacks = [
           deal.titleEn, deal.titleAr, deal.storeNameEn, deal.storeNameAr, deal.brand,
-          getCategoryName(deal.categoryId, 'en'), getCategoryName(deal.categoryId, 'ar'),
-          getDealTypeName(deal.dealTypeId, 'en'), getDealTypeName(deal.dealTypeId, 'ar'),
+          getCategoryName(deal.categoryId, 'en', cats), getCategoryName(deal.categoryId, 'ar', cats),
+          getDealTypeName(deal.dealTypeId, 'en', types), getDealTypeName(deal.dealTypeId, 'ar', types),
         ]
         if (!haystacks.some((value) => includesQuery(value, q))) return false
       }
@@ -194,8 +174,10 @@ export function countActiveStoreFilters(filters) {
   return count
 }
 
-export function filterStores(allStores = stores, filters, locale = 'en', allDeals = deals) {
+export function filterStores(allStores = [], filters, locale = 'en', allDeals = [], lookups = {}) {
   const q = normalizeText(filters.q)
+  const cats = lookups.categories || []
+  const locs = lookups.locations || []
   return allStores
     .filter((store) => store.isActive !== false)
     .map((store) => ({
@@ -205,7 +187,7 @@ export function filterStores(allStores = stores, filters, locale = 'en', allDeal
       nameAr: store.nameAr || '',
       categoryId: store.categoryId || store.category,
       locationId: store.locationId || store.location,
-      address: locale === 'ar' ? store.addressAr || store.address : store.addressEn,
+      address: locale === 'ar' ? (store.addressAr || store.address) : store.addressEn,
       addressEn: store.addressEn || '',
       addressAr: store.addressAr || store.address || '',
       activeDealsCount: getStoreActiveDealsCount(store.id, allDeals),
@@ -215,8 +197,8 @@ export function filterStores(allStores = stores, filters, locale = 'en', allDeal
       if (q) {
         const haystacks = [
           store.nameEn, store.nameAr, store.brand || '',
-          getCategoryName(store.categoryId, 'en'), getCategoryName(store.categoryId, 'ar'),
-          getLocationName(store.locationId, 'en'), getLocationName(store.locationId, 'ar'),
+          getCategoryName(store.categoryId, 'en', cats), getCategoryName(store.categoryId, 'ar', cats),
+          getLocationName(store.locationId, 'en', locs), getLocationName(store.locationId, 'ar', locs),
         ]
         if (!haystacks.some((value) => includesQuery(value, q))) return false
       }

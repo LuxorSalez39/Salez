@@ -1,0 +1,10 @@
+﻿.pwa-prompt { position: fixed; inset-inline: var(--space-4); inset-block-end: calc(84px + env(safe-area-inset-bottom)); z-index: 80; display: grid; gap: var(--space-2); pointer-events: none; }
+.pwa-prompt__banner { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0.875rem 1rem; background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: 18px; box-shadow: var(--shadow-md); }
+.pwa-prompt__banner--offline { justify-content: flex-start; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.pwa-prompt__text { display: grid; gap: 2px; font-size: 0.875rem; }
+.pwa-prompt__text span { color: var(--text-secondary); }
+.pwa-prompt__meta { color: var(--text-muted); }
+.pwa-prompt__actions { display: inline-flex; align-items: center; gap: var(--space-2); }
+.pwa-prompt__close { inline-size: 36px; block-size: 36px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-muted); border-radius: 50%; cursor: pointer; }
+.pwa-prompt__close:hover { background: var(--surface-2); color: var(--text-primary); }
+@media (min-width: 900px) { .pwa-prompt { inset-inline-start: auto; inline-size: min(420px, calc(100vw - 2rem)); inset-block-end: var(--space-5); } }

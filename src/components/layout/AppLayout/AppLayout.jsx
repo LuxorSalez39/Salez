@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { useLocale } from '../../../context/LocaleContext'
 import Navigation from '../Navigation/Navigation'
 import Footer from '../Footer/Footer'
+import PwaInstallPrompt from '../../common/PwaInstallPrompt/PwaInstallPrompt'
 import '../../ui/Input/Input.css'
 import './AppLayout.css'
 
@@ -27,6 +28,7 @@ export default function AppLayout() {
         <Outlet />
       </main>
       <Footer />
+      <PwaInstallPrompt />
     </div>
   )
 }

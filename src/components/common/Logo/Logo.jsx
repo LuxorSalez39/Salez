@@ -15,7 +15,7 @@ import './Logo.css'
  */
 export default function Logo({
   variant = 'auto',
-  href = '/',
+  href = null,
   size = 'default',
   className = '',
   onClick,
@@ -24,8 +24,8 @@ export default function Logo({
     .filter(Boolean)
     .join(' ')
 
-  return (
-    <a className={classes} href={href} aria-label="SALEZ — Home" onClick={onClick}>
+  const images = (
+    <>
       <img
         className="logo__image logo__image--default"
         src={wordmark}
@@ -40,6 +40,20 @@ export default function Logo({
         width="88"
         height="30"
       />
-    </a>
+    </>
+  )
+
+  if (href) {
+    return (
+      <a className={classes} href={href} aria-label="SALEZ — Home" onClick={onClick}>
+        {images}
+      </a>
+    )
+  }
+
+  return (
+    <span className={classes} aria-hidden="true">
+      {images}
+    </span>
   )
 }

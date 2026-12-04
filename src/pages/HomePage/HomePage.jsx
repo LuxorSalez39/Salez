@@ -2,19 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useLocale } from '../../context/LocaleContext'
-import { deals, promotions } from '../../data/deals'
-import { stores } from '../../data/stores'
-import { DEAL_TYPES } from '../../data/categories'
+import { catalogService } from '../../services/catalogService'
 import Button from '../../components/ui/Button/Button'
 import DealGrid from '../../components/deals/DealGrid/DealGrid'
 import StoreCard from '../../components/stores/StoreCard/StoreCard'
 import SectionHeading from '../../components/common/SectionHeading/SectionHeading'
 import WhatsAppShareButton from '../../components/common/WhatsAppShareButton/WhatsAppShareButton'
+import EmptyState from '../../components/common/EmptyState/EmptyState'
 import './HomePage.css'
 
 const PILLS = ['all', 'men', 'women', 'kids', 'shoes']
 
-function HeroCarousel() {
+function HeroCarousel({ promotions = [], stores = [] }) {
   const { locale } = useLocale()
   const trackRef = useRef(null)
   const [active, setActive] = useState(0)
@@ -83,7 +82,7 @@ function HeroCarousel() {
       })
     }, 4500)
     return () => clearInterval(id)
-  }, [paused, reduced, interact, scrollToSlide])
+  }, [paused, reduced, interact, scrollToSlide, promotions.length])
 
   const Prev = locale === 'ar' ? ChevronRight : ChevronLeft
   const Next = locale === 'ar' ? ChevronLeft : ChevronRight
@@ -140,6 +139,29 @@ export default function HomePage() {
   const [category, setCategory] = useState('all')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [filters, setFilters] = useState({ gender: 'all', min: '', max: '', discount: 'all', type: 'all' })
+  const [deals, setDeals] = useState([])
+  const [promotions, setPromotions] = useState([])
+  const [stores, setStores] = useState([])
+  const [dealTypes, setDealTypes] = useState([])
+  const [loadError, setLoadError] = useState(null)
+
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      try {
+        const [d, p, st] = await Promise.all([
+          catalogService.getDeals(),
+          catalogService.getPromotions(),
+          catalogService.getStores(),
+        ])
+        if (!alive) return
+        setDeals(Array.isArray(d) ? d : []); setPromotions(Array.isArray(p) ? p : []); setStores(Array.isArray(st) ? st : []); setDealTypes(catalogService.getDealTypes() || [])
+      } catch (err) {
+        if (alive) setLoadError(err?.message || 'Failed to load')
+      }
+    })()
+    return () => { alive = false }
+  }, [])
 
   const filteredDeals = useMemo(() => {
     return deals.filter((d) => {
@@ -157,9 +179,9 @@ export default function HomePage() {
         to: `/stores/${d.storeId}`,
       }
     })
-  }, [category, locale, formatPrice])
+  }, [category, locale, formatPrice, deals, stores])
 
-  const popularStores = useMemo(() => stores.filter((s) => s.isFeatured ?? s.featured).slice(0, 4), [])
+  const popularStores = useMemo(() => stores.filter((s) => s.isFeatured ?? s.featured).slice(0, 4), [stores])
 
   const submitSearch = (e) => {
     e.preventDefault()
@@ -211,12 +233,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <HeroCarousel />
+      <HeroCarousel promotions={promotions} stores={stores} />
 
       <section className="home-section">
         <div className="container">
           <SectionHeading title={locale === 'ar' ? '???? ?????' : 'Featured Deals'} actions={<Button as={Link} to="/explore" variant="text">{locale === 'ar' ? '??? ????' : 'View all'}</Button>} />
-          <DealGrid deals={filteredDeals} />
+                    {loadError ? (
+            <EmptyState title={locale === 'ar' ? '???? ????? ??????' : 'Could not load deals'} text={locale === 'ar' ? '???? ?? ??????? ?? ??? ????? ??????.' : 'Check your connection and reload the page.'} />
+          ) : (
+            <DealGrid deals={filteredDeals} />
+          )}
         </div>
       </section>
 
@@ -272,7 +298,7 @@ export default function HomePage() {
                 <label className="home-drawer__label">{t('filters.dealType')}</label>
                 <div className="home-drawer__chips">
                   <button type="button" className={`chip${filters.type === 'all' ? ' chip--active' : ''}`} onClick={() => setFilters((f) => ({ ...f, type: 'all' }))}>{t('filters.all')}</button>
-                  {DEAL_TYPES.filter((dt) => ['discount', 'bundle', 'bogo', 'clearance'].includes(dt.id)).map((dt) => <button key={dt.id} type="button" className={`chip${filters.type === dt.id ? ' chip--active' : ''}`} onClick={() => setFilters((f) => ({ ...f, type: dt.id }))}>{locale === 'ar' ? dt.nameAr : dt.nameEn}</button>)}
+                  {dealTypes.filter((dt) => ['discount', 'bundle', 'bogo', 'clearance'].includes(dt.id)).map((dt) => <button key={dt.id} type="button" className={`chip${filters.type === dt.id ? ' chip--active' : ''}`} onClick={() => setFilters((f) => ({ ...f, type: dt.id }))}>{locale === 'ar' ? dt.nameAr : dt.nameEn}</button>)}
                 </div>
               </div>
             </div>
