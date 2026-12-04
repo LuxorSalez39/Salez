@@ -1,0 +1,40 @@
+﻿.admin-page { display: grid; gap: var(--space-5); }
+.admin-page__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.admin-page__title { margin: 0; font-size: clamp(1.5rem, 2vw, 2rem); color: var(--text-primary); }
+.admin-page__subtitle { margin: 0.35rem 0 0; color: var(--text-secondary); }
+.admin-page__actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--space-4); }
+.admin-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-5); display: grid; gap: 0.5rem; }
+.admin-stat__label { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+.admin-stat__value { color: var(--text-primary); font-size: 2rem; font-weight: 800; line-height: 1; }
+.admin-stat__meta { color: var(--text-secondary); font-size: 0.8rem; }
+.admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.admin-card__header { padding: var(--space-4) var(--space-5); border-block-end: 1px solid var(--border); display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.admin-card__title { margin: 0; font-size: 1rem; color: var(--text-primary); }
+.admin-toolbar { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+.admin-toolbar .input { min-inline-size: 220px; }
+.admin-table-wrap { overflow: auto; }
+.admin-table { width: 100%; border-collapse: collapse; min-inline-size: 760px; }
+.admin-table th, .admin-table td { padding: 0.9rem 1rem; text-align: start; border-block-end: 1px solid var(--border); vertical-align: middle; font-size: 0.9rem; }
+.admin-table th { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-2); }
+.admin-table tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.admin-table__main { font-weight: 600; color: var(--text-primary); }
+.admin-table__sub { color: var(--text-muted); font-size: 0.8rem; margin-block-start: 0.2rem; }
+.admin-table__actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.admin-pill { display: inline-flex; align-items: center; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--surface-3); color: var(--text-secondary); border: 1px solid var(--border); white-space: nowrap; }
+.admin-pill--success { background: var(--success-soft); color: var(--success); border-color: transparent; }
+.admin-pill--warn { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+.admin-pill--danger { background: var(--error-soft); color: var(--error); border-color: transparent; }
+.admin-pill--accent { background: var(--accent-soft); color: var(--text-primary); border-color: transparent; }
+.admin-form { display: grid; gap: var(--space-4); }
+.admin-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-4); }
+.admin-form__grid .span-2 { grid-column: span 2; }
+.admin-form label { display: grid; gap: 0.4rem; font-size: 0.86rem; font-weight: 600; color: var(--text-primary); }
+.admin-form textarea.input { min-block-size: 96px; resize: vertical; padding-block: 0.75rem; }
+.admin-form__check { display: flex !important; align-items: center; gap: 0.65rem; grid-auto-flow: column; justify-content: start; }
+.admin-form__check input { inline-size: 18px; block-size: 18px; }
+.admin-help { color: var(--text-muted); font-size: 0.78rem; font-weight: 400; }
+.admin-empty { padding: var(--space-8); text-align: center; color: var(--text-secondary); }
+.admin-danger { color: var(--error); }
+@media (max-width: 1100px) { .admin-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 700px) { .admin-stats { grid-template-columns: 1fr; } .admin-form__grid { grid-template-columns: 1fr; } .admin-form__grid .span-2 { grid-column: span 1; } .admin-toolbar .input { min-inline-size: 0; width: 100%; } }

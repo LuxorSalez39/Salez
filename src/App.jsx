@@ -2,29 +2,21 @@
 import { LocaleProvider } from './context/LocaleContext'
 import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider } from './context/AuthContext.jsx'
-import { useAuth } from './hooks/useAuth'
 import AppLayout from './components/layout/AppLayout/AppLayout'
+import AdminLayout from './components/admin/AdminLayout/AdminLayout'
 import HomePage from './pages/HomePage/HomePage'
 import ExplorePage from './pages/ExplorePage/ExplorePage'
 import StoresPage from './pages/StoresPage/StoresPage'
 import StoreDetailsPage from './pages/StoresPage/StoreDetailsPage'
 import MapPage from './pages/MapPage/MapPage'
 import AdminLoginPage from './pages/AdminLoginPage/AdminLoginPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
+import AdminStoresPage from './pages/admin/AdminStoresPage'
+import AdminDealsPage from './pages/admin/AdminDealsPage'
+import AdminProductsPage from './pages/admin/AdminProductsPage'
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
+import AdminPromotionsPage from './pages/admin/AdminPromotionsPage'
 import ProtectedRoute from './components/auth/ProtectedRoute'
-
-function AdminEntry() {
-  const { profile, signOut } = useAuth()
-  return (
-    <div className="container" style={{ paddingBlock: '4rem', maxWidth: 720 }}>
-      <span className="eyebrow">SALEZ Admin</span>
-      <h1 style={{ marginTop: 8, marginBottom: 12 }}>Authentication ready</h1>
-      <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
-        Signed in as {profile?.full_name || 'Administrator'} ({profile?.role || 'no role'}). The admin dashboard will be built in Phase 6.
-      </p>
-      <button className="button button--secondary" onClick={() => signOut()}>Sign out</button>
-    </div>
-  )
-}
 
 export default function App() {
   return (
@@ -40,15 +32,23 @@ export default function App() {
                 <Route path="/stores/:storeId" element={<StoreDetailsPage />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/admin/login" element={<AdminLoginPage />} />
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute requireAdmin>
-                      <AdminEntry />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
+              </Route>
+
+              <Route
+                path="/admin"
+                element={(
+                  <ProtectedRoute requireAdmin>
+                    <AdminLayout />
+                  </ProtectedRoute>
+                )}
+              >
+                <Route index element={<AdminDashboardPage />} />
+                <Route path="stores" element={<AdminStoresPage />} />
+                <Route path="deals" element={<AdminDealsPage />} />
+                <Route path="products" element={<AdminProductsPage />} />
+                <Route path="categories" element={<AdminCategoriesPage />} />
+                <Route path="promotions" element={<AdminPromotionsPage />} />
+                <Route path="*" element={<Navigate to="/admin" replace />} />
               </Route>
             </Routes>
           </BrowserRouter>
@@ -57,4 +57,3 @@ export default function App() {
     </ThemeProvider>
   )
 }
-
