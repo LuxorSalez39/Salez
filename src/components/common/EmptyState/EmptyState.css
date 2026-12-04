@@ -1,0 +1,4 @@
+.empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-4); padding: var(--space-12) var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); }
+.empty-state__icon { display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: 20px; background: var(--surface-2); color: var(--text-muted); }
+.empty-state__title { font-size: var(--text-card); letter-spacing: -0.01em; }
+.empty-state__text { color: var(--text-secondary); max-inline-size: 28rem; line-height: var(--leading-relaxed); }

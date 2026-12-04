@@ -1,0 +1,15 @@
+.badge {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+  min-block-size: 24px; padding: 0.25rem 0.625rem; border: 1px solid transparent;
+  border-radius: var(--radius-full); font-family: var(--font-body);
+  font-size: 0.6875rem; font-weight: 700; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+}
+.badge--discount { background: var(--sale); border-color: var(--sale); color: var(--sale-contrast); }
+.badge--featured { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.badge--new { background: var(--surface); border-color: var(--border); color: var(--text-primary); backdrop-filter: blur(8px); }
+.badge--bundle { background: var(--accent-soft); border-color: transparent; color: var(--text-primary); }
+.badge--ending { background: var(--sale-soft); border-color: transparent; color: var(--sale); }
+.badge--neutral { background: var(--surface-3); border-color: var(--border); color: var(--text-secondary); }
+.badge--success { background: var(--success-soft); border-color: transparent; color: var(--success); }
+.badge--warning { background: var(--warning-soft); border-color: transparent; color: var(--warning); }
+.badge--error { background: var(--error-soft); border-color: transparent; color: var(--error); }

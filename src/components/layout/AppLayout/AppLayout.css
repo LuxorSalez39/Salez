@@ -1,0 +1,13 @@
+.app-layout {
+  min-block-size: 100svh;
+}
+
+.app-layout__main {
+  min-block-size: calc(100svh - var(--nav-height));
+}
+
+@media (max-width: 1023px) {
+  .app-layout__main {
+    padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  }
+}

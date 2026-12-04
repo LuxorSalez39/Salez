@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f6f1" />
+    <meta
+      name="description"
+      content="SALEZ — اكتشف. أحبب. وفّر. منصة لاكتشاف عروض الأزياء والأحذية المحلية في الأقصر، مصر."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <title>SALEZ — اكتشف. أحبب. وفّر.</title>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        try {
+          const storedTheme = localStorage.getItem('salez-theme');
+          const theme = storedTheme === 'dark' || storedTheme === 'light'
+            ? storedTheme
+            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#171614' : '#f8f6f1');
+          const storedLocale = localStorage.getItem('salez-locale');
+          const locale = storedLocale === 'en' ? 'en' : 'ar';
+          root.lang = locale;
+          root.dir = locale === 'ar' ? 'rtl' : 'ltr';
+        } catch {
+          root.dataset.theme = 'light';
+          root.lang = 'ar';
+          root.dir = 'rtl';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

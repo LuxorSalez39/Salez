@@ -1,0 +1,64 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.logo__image {
+  display: block;
+  inline-size: auto;
+  block-size: 26px;
+  max-inline-size: none;
+  object-fit: contain;
+}
+
+.logo__image--inverse {
+  display: none;
+}
+
+.logo--large .logo__image {
+  block-size: 40px;
+}
+
+.logo--small .logo__image {
+  block-size: 22px;
+}
+
+/* Known dark surface */
+.logo--inverse .logo__image--default {
+  display: none;
+}
+
+.logo--inverse .logo__image--inverse {
+  display: block;
+}
+
+/* Known light surface */
+.logo--default .logo__image--default {
+  display: block;
+}
+
+.logo--default .logo__image--inverse {
+  display: none;
+}
+
+/* Follow the active theme */
+[data-theme='dark'] .logo--auto .logo__image--default {
+  display: none;
+}
+
+[data-theme='dark'] .logo--auto .logo__image--inverse {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .logo__image {
+    block-size: 28px;
+  }
+
+  .logo--large .logo__image {
+    block-size: 48px;
+  }
+}

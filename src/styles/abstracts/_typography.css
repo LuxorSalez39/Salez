@@ -1,0 +1,186 @@
+/* ==========================================================================
+   SALEZ — Typography
+   Instrument Sans for editorial display, Manrope for UI and body, Alexandria
+   for Arabic. Sizes are fluid between the mobile and desktop values from the
+   brand hierarchy.
+   ========================================================================== */
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-page);
+  line-height: var(--leading-tight);
+}
+
+h2 {
+  font-size: var(--text-section);
+}
+
+h3 {
+  font-size: var(--text-card);
+}
+
+h4,
+h5,
+h6 {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+small {
+  font-size: var(--text-secondary);
+}
+
+/* Helper classes --------------------------------------------------------- */
+
+.text-hero {
+  font-family: var(--font-heading);
+  font-size: var(--text-hero);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: var(--tracking-display);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.text-page {
+  font-family: var(--font-heading);
+  font-size: var(--text-page);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.text-section {
+  font-family: var(--font-heading);
+  font-size: var(--text-section);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.text-card {
+  font-family: var(--font-heading);
+  font-size: var(--text-card);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+.text-body {
+  font-size: var(--text-body);
+  line-height: var(--leading-normal);
+}
+
+.text-secondary {
+  font-size: var(--text-secondary);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-label {
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.eyebrow::before {
+  content: '';
+  inline-size: 1.5rem;
+  block-size: 1px;
+  background: var(--accent);
+  flex: none;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+.pretty {
+  text-wrap: pretty;
+}
+
+/* Arabic / RTL typography ------------------------------------------------- */
+
+html[lang='ar'] body,
+html[dir='rtl'] body {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+html[lang='ar'] :is(h1, h2, h3, h4, h5, h6, .text-hero, .text-page, .text-section, .text-card),
+html[dir='rtl'] :is(h1, h2, h3, h4, h5, h6, .text-hero, .text-page, .text-section, .text-card) {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+/* Arabic content always uses Alexandria, even inside an English page. */
+:lang(ar) {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+:is(h1, h2, h3, h4, h5, h6, .text-hero, .text-page, .text-section, .text-card):lang(ar) {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+/* Latin text nested inside Arabic content keeps the Latin UI face. */
+html[lang='ar'] :lang(en) {
+  font-family: var(--font-body);
+}
+
+html[lang='ar'] :is(h1, h2, h3, h4, h5, h6):lang(en) {
+  font-family: var(--font-heading);
+}

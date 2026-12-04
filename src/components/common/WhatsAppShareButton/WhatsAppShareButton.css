@@ -1,0 +1,71 @@
+.whatsapp-share {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(248, 246, 241, 0.94);
+  color: #128c7e;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.whatsapp-share svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: currentColor;
+}
+
+.whatsapp-share:hover,
+.whatsapp-share:focus-visible {
+  outline: none;
+  background: #25d366;
+  border-color: #25d366;
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: var(--shadow-md);
+}
+
+.whatsapp-share--card {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  z-index: 3;
+}
+
+.whatsapp-share--slide {
+  position: absolute;
+  inset-block-start: clamp(1rem, 3vw, 1.75rem);
+  inset-inline-end: clamp(1rem, 3vw, 1.75rem);
+  z-index: 3;
+  inline-size: 42px;
+  block-size: 42px;
+}
+
+.whatsapp-share--slide svg {
+  inline-size: 21px;
+  block-size: 21px;
+}
+
+.whatsapp-share--inline {
+  display: inline-flex;
+  inline-size: auto;
+  min-block-size: 44px;
+  gap: var(--space-2);
+  padding-inline: 1rem;
+  border-radius: var(--radius-full);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+}
+
+.whatsapp-share__label {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-share { transition: none; }
+  .whatsapp-share:hover,
+  .whatsapp-share:focus-visible { transform: none; }
+}

@@ -1,0 +1,60 @@
+/* ==========================================================================
+   SALEZ — Motion
+   Subtle, editorial motion only. Global reduced-motion support lives in the
+   reset so every animation and transition is neutralised when requested.
+   ========================================================================== */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in var(--transition-slow) var(--ease-elegant) both;
+}
+
+.animate-fade-up {
+  animation: fade-up var(--transition-slow) var(--ease-elegant) both;
+}
+
+.animate-fade-in-scale {
+  animation: fade-in-scale var(--transition-slow) var(--ease-elegant) both;
+}
+
+.animation-delay-1 {
+  animation-delay: 60ms;
+}
+
+.animation-delay-2 {
+  animation-delay: 120ms;
+}
+
+.animation-delay-3 {
+  animation-delay: 180ms;
+}

@@ -1,0 +1,125 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--transition-normal);
+}
+
+.app-header__container {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.app-header__brand {
+  flex-shrink: 0;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.app-header__wordmark {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -2px;
+}
+
+.app-header__navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.app-header__link {
+  position: relative;
+  padding-block: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.app-header__link:hover,
+.app-header__link--active {
+  color: var(--color-text-primary);
+}
+
+.app-header__link--active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  height: 2px;
+  background: var(--color-accent);
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-header__icon-button {
+  min-width: 42px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.app-header__icon-button:hover {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
+}
+
+.app-header__icon-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.app-header__language-label {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 1023px) {
+  .app-header__container {
+    min-height: 66px;
+  }
+
+  .app-header__navigation {
+    display: none;
+  }
+
+  .app-header__wordmark {
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-header__actions {
+    gap: 0;
+  }
+
+  .app-header__icon-button {
+    min-width: 38px;
+    min-height: 38px;
+  }
+}

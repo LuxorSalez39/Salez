@@ -1,0 +1,148 @@
+.button {
+  --button-bg: var(--action);
+  --button-border: var(--action);
+  --button-color: var(--action-text);
+  --button-bg-hover: var(--action-hover);
+  --button-border-hover: var(--action-hover);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 48px;
+  padding-inline: var(--space-6);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius-full);
+  background: var(--button-bg);
+  color: var(--button-color);
+  font-family: var(--font-body);
+  font-size: var(--text-secondary);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  transition: transform var(--transition-fast), background-color var(--transition-normal), border-color var(--transition-normal), color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.button__label {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.button__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.button__icon > svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.button:hover {
+  background: var(--button-bg-hover);
+  border-color: var(--button-border-hover);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.button:active {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.45;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+
+/* Variants --------------------------------------------------------------- */
+
+.button--primary {
+  --button-bg: var(--action);
+  --button-border: var(--action);
+  --button-color: var(--action-text);
+  --button-bg-hover: var(--action-hover);
+  --button-border-hover: var(--action-hover);
+}
+
+.button--secondary {
+  --button-bg: var(--surface);
+  --button-border: var(--border);
+  --button-color: var(--text-primary);
+  --button-bg-hover: var(--surface-2);
+  --button-border-hover: var(--border-strong);
+}
+
+.button--accent {
+  --button-bg: var(--accent);
+  --button-border: var(--accent);
+  --button-color: var(--accent-contrast);
+  --button-bg-hover: var(--accent-hover);
+  --button-border-hover: var(--accent-hover);
+}
+
+.button--text {
+  --button-bg: transparent;
+  --button-border: transparent;
+  --button-color: var(--text-primary);
+  --button-bg-hover: transparent;
+  --button-border-hover: transparent;
+
+  min-block-size: 40px;
+  padding-inline: var(--space-1);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.button--text:hover {
+  color: var(--text-primary);
+  text-decoration-color: var(--accent);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Sizes ------------------------------------------------------------------ */
+
+.button--small {
+  min-block-size: 38px;
+  padding-inline: 0.875rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.button--small .button__icon > svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.button--large {
+  min-block-size: 56px;
+  padding-inline: var(--space-8);
+  font-size: var(--text-body);
+}
+
+.button--large .button__icon > svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.button--block {
+  inline-size: 100%;
+}
+
+@media (max-width: 479px) {
+  .button--large {
+    padding-inline: var(--space-6);
+  }
+}
