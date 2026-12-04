@@ -202,8 +202,16 @@ export default function ExplorePage() {
   }
 
   const activeChips = []
-  if (filters.q) activeChips.push({ key: 'q', label: `${locale === 'ar' ? 'Ø¨Ø­Ø«' : 'Search'}: ${filters.q}`, clear: () => setFilter('q', '') })
-  if (filters.category !== 'all') activeChips.push({ key: 'category', label: filters.category === 'clothing' ? t('filters.clothing') : t(`categories.${filters.category}`), clear: () => setFilter('category', 'all') })
+  if (filters.q) activeChips.push({ key: 'q', label: `${locale === 'ar' ? '???' : 'Search'}: ${filters.q}`, clear: () => setFilter('q', '') })
+  const categoryLabel = (id) => {
+    if (!id || id === 'all') return t('categories.all')
+    const c = categories.find((x) => x.id === id || x.slug === id)
+    if (c) return locale === 'ar' ? c.nameAr : c.nameEn
+    if (id === 'clothing') return t('filters.clothing')
+    const tr = t(`categories.${id}`)
+    return tr === `categories.${id}` ? String(id) : tr
+  }
+  if (filters.category !== 'all') activeChips.push({ key: 'category', label: categoryLabel(filters.category), clear: () => setFilter('category', 'all') })
   if (filters.gender !== 'all') activeChips.push({ key: 'gender', label: t(`categories.${filters.gender}`), clear: () => setFilter('gender', 'all') })
   if (filters.minDiscount !== 'all') activeChips.push({ key: 'minDiscount', label: `${filters.minDiscount}%+`, clear: () => setFilter('minDiscount', 'all') })
   if (filters.minPrice) activeChips.push({ key: 'minPrice', label: `${t('filters.min')}: ${filters.minPrice}`, clear: () => setFilter('minPrice', '') })

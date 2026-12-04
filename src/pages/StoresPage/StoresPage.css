@@ -12,7 +12,11 @@
 .stores-page__clear { position: absolute; inset-inline-end: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: 50%; }
 .stores-page__clear:hover { background: var(--surface-2); color: var(--text-primary); }
 .stores-page__toolbar-actions { display: flex; gap: var(--space-3); min-inline-size: 0; }
-.stores-page__select, .stores-page__sort { min-inline-size: 0; flex: 1; }
+.stores-page__select, .stores-page__sort { min-inline-size: 0; flex: 1 1 0; max-inline-size: 100%; }
+.stores-page__select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+@media (max-width: 420px) {
+  .stores-page__toolbar-actions { flex-direction: column; }
+}
 
 .stores-page__cats { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding-block-end: 2px; margin-block-end: var(--space-4); -webkit-overflow-scrolling: touch; }
 .stores-page__cats::-webkit-scrollbar { display: none; }

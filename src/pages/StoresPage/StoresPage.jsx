@@ -84,8 +84,16 @@ export default function StoresPage() {
   const filtered = useMemo(() => sortStores(filterStores(allStores, filters, locale, allDeals, lookups), filters.sort), [allStores, filters, locale, allDeals, lookups])
 
   const activeChips = []
-  if (filters.q) activeChips.push({ key: 'q', label: `${locale === 'ar' ? 'بحث' : 'Search'}: ${filters.q}`, clear: () => setFilter('q', '') })
-  if (filters.category !== 'all') activeChips.push({ key: 'category', label: t(`categories.${filters.category}`), clear: () => setFilter('category', 'all') })
+  if (filters.q) activeChips.push({ key: 'q', label: `${locale === 'ar' ? '???' : 'Search'}: ${filters.q}`, clear: () => setFilter('q', '') })
+  const categoryLabel = (id) => {
+    if (!id || id === 'all') return t('categories.all')
+    const c = categories.find((x) => x.id === id || x.slug === id)
+    if (c) return locale === 'ar' ? c.nameAr : c.nameEn
+    const translated = t(`categories.${id}`)
+    return translated === `categories.${id}` ? String(id) : translated
+  }
+
+  if (filters.category !== 'all') activeChips.push({ key: 'category', label: categoryLabel(filters.category), clear: () => setFilter('category', 'all') })
   if (filters.location !== 'all') {
     const loc = locations.find((l) => l.id === filters.location)
     activeChips.push({ key: 'location', label: loc ? (locale === 'ar' ? loc.nameAr : loc.nameEn) : filters.location, clear: () => setFilter('location', 'all') })
@@ -154,7 +162,7 @@ export default function StoresPage() {
                 key={s.id}
                 image={s.image}
                 name={locale === 'ar' ? s.nameAr : s.nameEn}
-                category={t(`categories.${s.categoryId}`)}
+                category={categoryLabel(s.categoryId || s.category)}
                 location={locale === 'ar' ? s.addressAr || s.address : s.addressEn}
                 dealsCount={s.activeDealsCount}
                 featured={s.isFeatured}

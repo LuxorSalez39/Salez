@@ -255,7 +255,7 @@ export default function HomePage() {
                 key={s.id}
                 image={s.image}
                 name={locale === 'ar' ? s.nameAr : s.nameEn || s.name}
-                category={t(`categories.${s.categoryId || s.category}`)}
+                category={(() => { const id = s.categoryId || s.category; const tr = t(`categories.${id}`); return tr === `categories.${id}` ? '' : tr })()}
                 location={locale === 'ar' ? (s.addressAr || s.address || '').split('،')[0] : (s.addressEn || '').split(',')[0]}
                 dealsCount={deals.filter((d) => d.storeId === s.id && d.isActive !== false).length}
                 featured={s.isFeatured ?? s.featured}

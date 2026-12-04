@@ -125,7 +125,7 @@ export default function MapPage() {
               <button type="button" className="map-preview-card__close" onClick={() => setSelectedId(null)} aria-label={locale === 'ar' ? 'إغلاق' : 'Close'}><X size={18} /></button>
               <img className="map-preview-card__image" src={selected.coverImage || selected.cover || selected.image} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} />
               <div className="map-preview-card__body">
-                <span className="eyebrow">{t(`categories.${selected.categoryId || selected.category}`) || ''}</span>
+                <span className="eyebrow">{(() => { const id = selected.categoryId || selected.category; const c = categories.find(x => x.id===id || x.slug===id); if (c) return locale==='ar'?c.nameAr:c.nameEn; const tr = t(`categories.${id}`); return tr === `categories.${id}` ? '' : tr })()}</span>
                 <h2 className="map-preview-card__name" dir="auto">{selectedName}</h2>
                 <p className="map-preview-card__address"><MapPin size={14} /> <span dir="auto">{selectedAddress}</span></p>
                 <p className="map-preview-card__deals"><span className="map-preview-card__dot" /> {selectedDealsCount} {t('map.activeDeals')}</p>
