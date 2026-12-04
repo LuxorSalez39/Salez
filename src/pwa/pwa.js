@@ -2,7 +2,8 @@
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('/sw.js')
+      const base = import.meta.env.BASE_URL || '/'
+      const reg = await navigator.serviceWorker.register(`${base}sw.js`, { scope: base })
       // check for updates periodically
       setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000)
     } catch (err) {

@@ -1,18 +1,21 @@
 ﻿/* SALEZ service worker */
-const VERSION = 'salez-v1';
+const VERSION = 'salez-v2';
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const API_CACHE = `${VERSION}-api`;
 
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+const withBase = (path) => `${BASE}${path}`;
+
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/offline.html',
-  '/manifest.webmanifest',
-  '/favicon.png',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
+  withBase('/'),
+  withBase('/index.html'),
+  withBase('/offline.html'),
+  withBase('/manifest.webmanifest'),
+  withBase('/favicon.png'),
+  withBase('/icons/icon-192.png'),
+  withBase('/icons/icon-512.png'),
+  withBase('/icons/icon-maskable-512.png'),
 ];
 
 self.addEventListener('install', (event) => {
@@ -50,7 +53,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(async () => {
           const cached = await caches.match(request);
-          return cached || caches.match('/offline.html');
+          return cached || caches.match(withBase('/offline.html'));
         })
     );
     return;
@@ -86,8 +89,8 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         } catch {
-          if (request.destination === 'image') return caches.match('/icons/icon-192.png');
-          return caches.match('/offline.html');
+          if (request.destination === 'image') return caches.match(withBase('/icons/icon-192.png'));
+          return caches.match(withBase('/offline.html'));
         }
       })
     );
@@ -101,9 +104,9 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'SALEZ';
   const options = {
     body: payload.body || 'New deal available in Luxor.',
-    icon: payload.icon || '/icons/icon-192.png',
-    badge: payload.badge || '/icons/icon-192.png',
-    data: { url: payload.url || '/' },
+    icon: payload.icon || withBase('/icons/icon-192.png'),
+    badge: payload.badge || withBase('/icons/icon-192.png'),
+    data: { url: payload.url || withBase('/') },
     tag: payload.tag || 'salez-deal',
     renotify: true,
   };
@@ -112,7 +115,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = event.notification?.data?.url || '/';
+  const target = event.notification?.data?.url || withBase('/');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const client of list) {
