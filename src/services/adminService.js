@@ -179,7 +179,7 @@ export const adminService = {
     let q = supabase
       .from('deals')
       .select(
-        'id,title_ar,title_en,description_ar,description_en,image_url,original_price,discounted_price,discount_percentage,deal_type,start_date,expiration_date,status,is_featured,created_at,store_id,category_id,store:stores(id,name_ar,name_en),category:categories(id,name_ar,name_en)',
+        'id,title_ar,title_en,description_ar,description_en,image_url,original_price,sale_price,discount_percent,deal_type,start_date,expiration_date,status,is_featured,created_at,store_id,category_id,store:stores(id,name_ar,name_en),category:categories(id,name_ar,name_en)',
         { count: 'exact' }
       )
       .order('created_at', { ascending: false })
