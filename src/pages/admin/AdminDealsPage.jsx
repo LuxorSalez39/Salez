@@ -192,7 +192,6 @@ export default function AdminDealsPage() {
         original_price: origNum !== null && Number.isFinite(origNum) ? origNum : null,
         sale_price: saleNum !== null && Number.isFinite(saleNum) ? saleNum : null,
         discount_percent: validPct,
-        discount_percentage: validPct,
         starts_at: fromDatetimeLocal(form.starts_at) || new Date().toISOString(),
         ends_at:
           fromDatetimeLocal(form.ends_at) ||
@@ -342,9 +341,8 @@ export default function AdminDealsPage() {
                     </td>
                     <td>
                       <span
-                        className={`admin-pill ${
-                          d.is_active ? 'admin-pill--success' : 'admin-pill--warn'
-                        }`}
+                        className={`admin-pill ${d.is_active ? 'admin-pill--success' : 'admin-pill--warn'
+                          }`}
                       >
                         {d.is_active ? (ar ? 'نشط' : 'Active') : ar ? 'غير نشط' : 'Inactive'}
                       </span>
