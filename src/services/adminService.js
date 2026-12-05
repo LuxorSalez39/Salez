@@ -1,5 +1,5 @@
 ﻿import { supabase } from './supabaseClient'
-import { unwrapResult, unwrapPagedResult, getPaginationRange } from './queryHelpers'
+import { unwrapResult, unwrapPagedResult, getPaginationRange, sanitizeIlike } from './queryHelpers'
 import { clearCatalogCache } from './catalogService'
 
 function done(data) {
@@ -10,6 +10,11 @@ function done(data) {
 function isMissingTableError(err) {
   const msg = err?.message || ''
   return err?.code === '42P01' || err?.code === 'PGRST205' || /does not exist|schema cache/i.test(msg)
+}
+
+function buildIlikePattern(search) {
+  const cleaned = sanitizeIlike(search)
+  return cleaned ? `%${cleaned}%` : null
 }
 
 async function deleteById(table, id, label) {
@@ -80,9 +85,9 @@ export const adminService = {
       .order('created_at', { ascending: false })
       .range(from, to)
 
-    if (search?.trim()) {
-      const term = `%${search.trim().replace(/[%_,]/g, ' ')}%`
-      q = q.or(`name_en.ilike.${term},name_ar.ilike.${term},slug.ilike.${term}`)
+    const pattern = buildIlikePattern(search)
+    if (pattern) {
+      q = q.or(`name_en.ilike.${pattern},name_ar.ilike.${pattern},slug.ilike.${pattern}`)
     }
 
     return unwrapPagedResult(await q, p, s, 'Failed to load stores')
@@ -179,7 +184,7 @@ export const adminService = {
     let q = supabase
       .from('deals')
       .select(
-        'id,title_ar,title_en,description_ar,description_en,image_url,original_price,sale_price,discount_percent,deal_type,start_date,expiration_date,status,is_featured,created_at,store_id,category_id,store:stores(id,name_ar,name_en),category:categories(id,name_ar,name_en)',
+        'id,title_ar,title_en,description_ar,description_en,image_url,original_price,sale_price,discount_percent,deal_type,starts_at,ends_at,status,is_featured,created_at,store_id,category_id,store:stores(id,name_ar,name_en),category:categories(id,name_ar,name_en)',
         { count: 'exact' }
       )
       .order('created_at', { ascending: false })
@@ -189,9 +194,9 @@ export const adminService = {
     if (status === 'inactive') q = q.neq('status', 'active')
     if (status === 'featured') q = q.eq('is_featured', true)
 
-    if (search?.trim()) {
-      const term = `%${search.trim().replace(/[%_,]/g, ' ')}%`
-      q = q.or(`title_en.ilike.${term},title_ar.ilike.${term}`)
+    const pattern = buildIlikePattern(search)
+    if (pattern) {
+      q = q.or(`title_en.ilike.${pattern},title_ar.ilike.${pattern}`)
     }
 
     return unwrapPagedResult(await q, p, s, 'Failed to load deals')
@@ -269,9 +274,9 @@ export const adminService = {
       .order('created_at', { ascending: false })
       .range(from, to)
 
-    if (search?.trim()) {
-      const term = `%${search.trim().replace(/[%_,]/g, ' ')}%`
-      q = q.or(`name_en.ilike.${term},name_ar.ilike.${term}`)
+    const pattern = buildIlikePattern(search)
+    if (pattern) {
+      q = q.or(`name_en.ilike.${pattern},name_ar.ilike.${pattern}`)
     }
 
     const result = await q

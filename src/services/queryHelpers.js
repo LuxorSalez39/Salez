@@ -32,6 +32,9 @@ export function normalizeError(error, fallbackMessage = 'Something went wrong') 
 }
 
 export function unwrapResult(result, context = 'Supabase query') {
+  if (!result) {
+    throw normalizeError(null, `${context}: Empty response`);
+  }
   if (result.error) {
     throw normalizeError(result.error, `${context}: ${result.error.message}`);
   }
