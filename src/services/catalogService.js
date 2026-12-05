@@ -4,9 +4,6 @@ import { dealsService } from './dealsService'
 import { storesService } from './storesService'
 import { categoriesService } from './categoriesService'
 import { locationsService } from './locationsService'
-import { deals as mockDeals, promotions as mockPromotions } from '../data/deals'
-import { stores as mockStores } from '../data/stores'
-import { categories as mockCategories, locations as mockLocations, dealTypes as mockDealTypes } from '../data/categories'
 
 const cache = new Map()
 const TTL = 60_000
@@ -128,7 +125,7 @@ async function safe(fn, fallback) {
     try { window.dispatchEvent(new Event('salez:catalog-updated')) } catch { /* ignore */ }
     return value
   } catch (err) {
-    console.warn('[SALEZ] Supabase fetch failed, using mock data:', err?.message || err)
+    console.warn('[SALEZ] Supabase fetch failed:', err?.message || err)
     return fallback
   }
 }
@@ -137,37 +134,33 @@ export const catalogService = {
   async getDeals() {
     const data = await cached('deals', () => safe(async () => {
       const res = await dealsService.getActiveDeals({ pageSize: 100 })
-      const items = Array.isArray(res?.items) ? res.items.map(mapDeal) : []
-      return items.length ? items : mockDeals
-    }, mockDeals))
-    return Array.isArray(data) ? data : mockDeals
+      return Array.isArray(res?.items) ? res.items.map(mapDeal) : []
+    }, []))
+    return Array.isArray(data) ? data : []
   },
 
   async getFeaturedDeals() {
     const data = await cached('featured-deals', () => safe(async () => {
       const rows = await dealsService.getFeaturedDeals(8)
-      const items = Array.isArray(rows) ? rows.map(mapDeal) : []
-      return items.length ? items : mockDeals.filter((d) => d.isFeatured ?? d.featured).slice(0, 8)
-    }, mockDeals.filter((d) => d.isFeatured ?? d.featured).slice(0, 8)))
+      return Array.isArray(rows) ? rows.map(mapDeal) : []
+    }, []))
     return Array.isArray(data) ? data : []
   },
 
   async getPromotions() {
     const data = await cached('promotions', () => safe(async () => {
       const rows = await dealsService.getPromotions(8)
-      const items = Array.isArray(rows) ? rows.map(mapPromotion) : []
-      return items.length ? items : mockPromotions
-    }, mockPromotions))
-    return Array.isArray(data) ? data : mockPromotions
+      return Array.isArray(rows) ? rows.map(mapPromotion) : []
+    }, []))
+    return Array.isArray(data) ? data : []
   },
 
   async getStores() {
     const data = await cached('stores', () => safe(async () => {
       const res = await storesService.getActiveStores({ pageSize: 100 })
-      const items = Array.isArray(res?.items) ? res.items.map(mapStore) : []
-      return items.length ? items : mockStores
-    }, mockStores))
-    return Array.isArray(data) ? data : mockStores
+      return Array.isArray(res?.items) ? res.items.map(mapStore) : []
+    }, []))
+    return Array.isArray(data) ? data : []
   },
 
   async getStoreById(id) {
@@ -175,39 +168,42 @@ export const catalogService = {
       const row = await storesService.getStoreById(id)
       if (row) return mapStore(row)
       const bySlug = await storesService.getStoreBySlug(id)
-      return bySlug ? mapStore(bySlug) : mockStores.find((s) => s.id === id || s.slug === id) || null
-    }, mockStores.find((s) => s.id === id || s.slug === id) || null))
+      return bySlug ? mapStore(bySlug) : null
+    }, null))
   },
 
   async getDealsByStore(storeId) {
-    const fallback = mockDeals.filter((d) => d.storeId === storeId)
     const data = await cached(`store-deals:${storeId}`, () => safe(async () => {
       const res = await dealsService.getActiveDeals({ storeId, pageSize: 100 })
-      const items = Array.isArray(res?.items) ? res.items.map(mapDeal) : []
-      return items.length ? items : fallback
-    }, fallback))
-    return Array.isArray(data) ? data : fallback
+      return Array.isArray(res?.items) ? res.items.map(mapDeal) : []
+    }, []))
+    return Array.isArray(data) ? data : []
   },
 
   async getCategories() {
     const data = await cached('categories', () => safe(async () => {
       const rows = await categoriesService.getCategories()
-      const items = Array.isArray(rows) ? rows.map(mapCategory) : []
-      return items.length ? items : mockCategories
-    }, mockCategories))
-    return Array.isArray(data) ? data : mockCategories
+      return Array.isArray(rows) ? rows.map(mapCategory) : []
+    }, []))
+    return Array.isArray(data) ? data : []
   },
 
   async getLocations() {
     const data = await cached('locations', () => safe(async () => {
       const rows = await locationsService.getLocations()
-      const items = Array.isArray(rows) ? rows.map(mapLocation) : []
-      return items.length ? items : mockLocations
-    }, mockLocations))
-    return Array.isArray(data) ? data : mockLocations
+      return Array.isArray(rows) ? rows.map(mapLocation) : []
+    }, []))
+    return Array.isArray(data) ? data : []
   },
 
   getDealTypes() {
-    return mockDealTypes
+    return [
+      { id: 'discount', slug: 'discount', nameEn: 'Discount', nameAr: '???' },
+      { id: 'bundle', slug: 'bundle', nameEn: 'Bundle', nameAr: '??? ????' },
+      { id: 'clearance', slug: 'clearance', nameEn: 'Clearance', nameAr: '?????' },
+      { id: 'new-arrival', slug: 'new-arrival', nameEn: 'New Arrival', nameAr: '??? ??????' },
+      { id: 'seasonal', slug: 'seasonal', nameEn: 'Seasonal', nameAr: '?????' },
+      { id: 'bogo', slug: 'bogo', nameEn: 'Buy 1 Get 1', nameAr: '????? 1 ????? ??? 1' },
+    ]
   },
 }
