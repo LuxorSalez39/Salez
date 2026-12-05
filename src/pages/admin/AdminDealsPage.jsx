@@ -14,13 +14,15 @@ const emptyDeal = {
   image_url: '',
   store_id: '',
   category_id: '',
+  location_id: '',
   deal_type: 'discount',
+  gender: 'unisex',
   original_price: '',
   sale_price: '',
   discount_percent: '',
-  start_date: '',
-  expiration_date: '',
-  status: 'active',
+  starts_at: '',
+  ends_at: '',
+  is_active: true,
   is_featured: false,
 }
 
@@ -34,8 +36,9 @@ function calcDiscountPercent(originalPrice, salePrice) {
 }
 
 function getDisplayDiscount(deal) {
-  if (deal.discount_percent !== null && deal.discount_percent !== undefined && deal.discount_percent !== '') {
-    return Number(deal.discount_percent)
+  const raw = deal.discount_percent ?? deal.discount_percentage
+  if (raw !== null && raw !== undefined && raw !== '') {
+    return Number(raw)
   }
   const computed = calcDiscountPercent(deal.original_price, deal.sale_price)
   return computed === '' ? 0 : Number(computed)
@@ -70,6 +73,7 @@ export default function AdminDealsPage() {
   const [deals, setDeals] = useState([])
   const [stores, setStores] = useState([])
   const [categories, setCategories] = useState([])
+  const [locations, setLocations] = useState([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -81,14 +85,16 @@ export default function AdminDealsPage() {
   const load = async () => {
     setLoading(true)
     try {
-      const [dRes, sRes, cRes] = await Promise.all([
+      const [dRes, sRes, cRes, lRes] = await Promise.all([
         adminService.listDeals({ page: 1, pageSize: 100, search: q, status: statusFilter }),
         adminService.listStores({ page: 1, pageSize: 200 }),
         adminService.listCategories(),
+        adminService.listLocations(),
       ])
       setDeals(dRes.items || [])
       setStores(sRes.items || [])
       setCategories(cRes || [])
+      setLocations(lRes || [])
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -97,6 +103,7 @@ export default function AdminDealsPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter])
@@ -117,6 +124,7 @@ export default function AdminDealsPage() {
       ...emptyDeal,
       store_id: stores[0]?.id || '',
       category_id: categories[0]?.id || '',
+      location_id: locations[0]?.id || '',
     })
     setModal(true)
   }
@@ -131,13 +139,15 @@ export default function AdminDealsPage() {
       image_url: d.image_url || '',
       store_id: d.store_id || '',
       category_id: d.category_id || '',
+      location_id: d.location_id || '',
       deal_type: d.deal_type || 'discount',
+      gender: d.gender || 'unisex',
       original_price: d.original_price ?? '',
       sale_price: d.sale_price ?? '',
-      discount_percent: d.discount_percent ?? '',
-      start_date: toDatetimeLocal(d.start_date),
-      expiration_date: toDatetimeLocal(d.expiration_date),
-      status: d.status || 'active',
+      discount_percent: d.discount_percent ?? d.discount_percentage ?? '',
+      starts_at: toDatetimeLocal(d.starts_at),
+      ends_at: toDatetimeLocal(d.ends_at),
+      is_active: Boolean(d.is_active),
       is_featured: Boolean(d.is_featured),
     })
     setModal(true)
@@ -166,6 +176,7 @@ export default function AdminDealsPage() {
         form.discount_percent === ''
           ? null
           : Math.max(0, Math.min(100, Number(form.discount_percent)))
+      const validPct = pctNum !== null && Number.isFinite(pctNum) ? pctNum : null
 
       const payload = {
         title_en: form.title_en.trim(),
@@ -175,15 +186,18 @@ export default function AdminDealsPage() {
         image_url: form.image_url.trim() || null,
         store_id: form.store_id || null,
         category_id: form.category_id || null,
+        location_id: form.location_id || null,
         deal_type: form.deal_type || 'discount',
+        gender: form.gender || 'unisex',
         original_price: origNum !== null && Number.isFinite(origNum) ? origNum : null,
         sale_price: saleNum !== null && Number.isFinite(saleNum) ? saleNum : null,
-        discount_percent: pctNum !== null && Number.isFinite(pctNum) ? pctNum : null,
-        start_date: fromDatetimeLocal(form.start_date) || new Date().toISOString(),
-        expiration_date:
-          fromDatetimeLocal(form.expiration_date) ||
+        discount_percent: validPct,
+        discount_percentage: validPct,
+        starts_at: fromDatetimeLocal(form.starts_at) || new Date().toISOString(),
+        ends_at:
+          fromDatetimeLocal(form.ends_at) ||
           new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        status: form.status,
+        is_active: Boolean(form.is_active),
         is_featured: Boolean(form.is_featured),
       }
 
@@ -223,10 +237,9 @@ export default function AdminDealsPage() {
     }
   }
 
-  const toggleStatus = async (d) => {
+  const toggleActive = async (d) => {
     try {
-      const nextStatus = d.status === 'active' ? 'paused' : 'active'
-      await adminService.updateDeal(d.id, { status: nextStatus })
+      await adminService.updateDeal(d.id, { is_active: !d.is_active })
       await load()
     } catch (err) {
       toast.error(err.message)
@@ -330,10 +343,10 @@ export default function AdminDealsPage() {
                     <td>
                       <span
                         className={`admin-pill ${
-                          d.status === 'active' ? 'admin-pill--success' : 'admin-pill--warn'
+                          d.is_active ? 'admin-pill--success' : 'admin-pill--warn'
                         }`}
                       >
-                        {d.status}
+                        {d.is_active ? (ar ? 'نشط' : 'Active') : ar ? 'غير نشط' : 'Inactive'}
                       </span>
                     </td>
                     <td>
@@ -347,10 +360,10 @@ export default function AdminDealsPage() {
                         </button>
                         <button
                           className="button button--secondary button--small"
-                          onClick={() => toggleStatus(d)}
-                          title="Publish/Pause"
+                          onClick={() => toggleActive(d)}
+                          title="Toggle active"
                         >
-                          {d.status === 'active' ? <EyeOff size={14} /> : <Eye size={14} />}
+                          {d.is_active ? <EyeOff size={14} /> : <Eye size={14} />}
                         </button>
                         <button
                           className="button button--secondary button--small"
@@ -444,6 +457,34 @@ export default function AdminDealsPage() {
               </select>
             </label>
             <label>
+              {ar ? 'المنطقة' : 'Location'}
+              <select
+                className="input"
+                value={form.location_id}
+                onChange={(e) => set('location_id', e.target.value)}
+              >
+                <option value="">{ar ? 'اختر منطقة' : 'Select location'}</option>
+                {locations.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {ar ? l.name_ar : l.name_en}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {ar ? 'الفئة' : 'Gender'}
+              <select
+                className="input"
+                value={form.gender}
+                onChange={(e) => set('gender', e.target.value)}
+              >
+                <option value="unisex">unisex</option>
+                <option value="men">men</option>
+                <option value="women">women</option>
+                <option value="kids">kids</option>
+              </select>
+            </label>
+            <label>
               {ar ? 'السعر الأصلي' : 'Original price'}
               <input
                 type="number"
@@ -477,25 +518,12 @@ export default function AdminDealsPage() {
               />
             </label>
             <label>
-              {ar ? 'الحالة' : 'Status'}
-              <select
-                className="input"
-                value={form.status}
-                onChange={(e) => set('status', e.target.value)}
-              >
-                <option value="active">active</option>
-                <option value="paused">paused</option>
-                <option value="draft">draft</option>
-                <option value="expired">expired</option>
-              </select>
-            </label>
-            <label>
               {ar ? 'تاريخ البداية' : 'Start date'}
               <input
                 type="datetime-local"
                 className="input"
-                value={form.start_date}
-                onChange={(e) => set('start_date', e.target.value)}
+                value={form.starts_at}
+                onChange={(e) => set('starts_at', e.target.value)}
               />
             </label>
             <label>
@@ -503,8 +531,8 @@ export default function AdminDealsPage() {
               <input
                 type="datetime-local"
                 className="input"
-                value={form.expiration_date}
-                onChange={(e) => set('expiration_date', e.target.value)}
+                value={form.ends_at}
+                onChange={(e) => set('ends_at', e.target.value)}
               />
             </label>
             <label className="span-2">
@@ -531,7 +559,15 @@ export default function AdminDealsPage() {
                 onChange={(e) => set('description_ar', e.target.value)}
               />
             </label>
-            <label className="admin-form__check span-2">
+            <label className="admin-form__check">
+              <input
+                type="checkbox"
+                checked={form.is_active}
+                onChange={(e) => set('is_active', e.target.checked)}
+              />{' '}
+              {ar ? 'عرض نشط' : 'Active deal'}
+            </label>
+            <label className="admin-form__check">
               <input
                 type="checkbox"
                 checked={form.is_featured}

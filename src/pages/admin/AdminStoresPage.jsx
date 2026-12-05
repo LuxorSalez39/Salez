@@ -33,6 +33,15 @@ function parseOptionalCoord(val) {
   return Number.isFinite(num) ? num : null
 }
 
+function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+}
+
 export default function AdminStoresPage() {
   const { locale } = useLocale()
   const ar = locale === 'ar'
@@ -47,12 +56,13 @@ export default function AdminStoresPage() {
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState(empty)
   const [editingId, setEditingId] = useState(null)
+  const [slugTouched, setSlugTouched] = useState(false)
 
   const load = async () => {
     setLoading(true)
     try {
       const [s, c, l] = await Promise.all([
-        adminService.listStores({ pageSize: 100, search: q }),
+        adminService.listStores({ pageSize: 100 }),
         adminService.listCategories(),
         adminService.listLocations(),
       ])
@@ -82,12 +92,14 @@ export default function AdminStoresPage() {
 
   const openNew = () => {
     setEditingId(null)
+    setSlugTouched(false)
     setForm(empty)
     setModal(true)
   }
 
   const openEdit = (s) => {
     setEditingId(s.id)
+    setSlugTouched(true)
     setForm({
       name_en: s.name_en || '',
       name_ar: s.name_ar || '',
@@ -111,7 +123,16 @@ export default function AdminStoresPage() {
     setModal(true)
   }
 
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+  const set = (k, v) => {
+    if (k === 'slug') setSlugTouched(true)
+    setForm((f) => {
+      const next = { ...f, [k]: v }
+      if (k === 'name_en' && !slugTouched && !editingId) {
+        next.slug = slugify(v)
+      }
+      return next
+    })
+  }
 
   const save = async (e) => {
     e.preventDefault()
@@ -120,19 +141,19 @@ export default function AdminStoresPage() {
       const payload = {
         name_en: form.name_en.trim(),
         name_ar: form.name_ar.trim(),
-        slug: form.slug.trim().toLowerCase(),
-        description_en: form.description_en || null,
-        description_ar: form.description_ar || null,
-        logo_url: form.logo_url || null,
-        cover_url: form.cover_url || null,
-        phone: form.phone || null,
-        whatsapp: form.whatsapp || null,
-        address_en: form.address_en || null,
-        address_ar: form.address_ar || null,
+        slug: slugify(form.slug || form.name_en),
+        description_en: form.description_en.trim() || null,
+        description_ar: form.description_ar.trim() || null,
+        logo_url: form.logo_url.trim() || null,
+        cover_url: form.cover_url.trim() || null,
+        phone: form.phone.trim() || null,
+        whatsapp: form.whatsapp.trim() || null,
+        address_en: form.address_en.trim() || null,
+        address_ar: form.address_ar.trim() || null,
         location_id: form.location_id || null,
         latitude: parseOptionalCoord(form.latitude),
         longitude: parseOptionalCoord(form.longitude),
-        status: form.status,
+        status: form.status || 'active',
         is_featured: Boolean(form.is_featured),
         is_verified: Boolean(form.is_verified),
       }

@@ -179,19 +179,20 @@ export const adminService = {
   },
 
   // ---------- DEALS ----------
+  // ---------- DEALS ----------
   async listDeals({ page = 1, pageSize = 50, search = '', status = 'all' } = {}) {
     const { from, to, page: p, pageSize: s } = getPaginationRange(page, pageSize)
     let q = supabase
       .from('deals')
       .select(
-        'id,title_ar,title_en,description_ar,description_en,image_url,original_price,sale_price,discount_percent,deal_type,starts_at,ends_at,status,is_featured,created_at,store_id,category_id,store:stores(id,name_ar,name_en),category:categories(id,name_ar,name_en)',
+        'id,title_ar,title_en,description_ar,description_en,image_url,original_price,sale_price,discount_percent,discount_percentage,deal_type,gender,starts_at,ends_at,is_active,is_featured,created_at,store_id,category_id,location_id,store:stores(id,name_ar,name_en),category:categories(id,name_ar,name_en)',
         { count: 'exact' }
       )
       .order('created_at', { ascending: false })
       .range(from, to)
 
-    if (status === 'active') q = q.eq('status', 'active')
-    if (status === 'inactive') q = q.neq('status', 'active')
+    if (status === 'active') q = q.eq('is_active', true)
+    if (status === 'inactive') q = q.eq('is_active', false)
     if (status === 'featured') q = q.eq('is_featured', true)
 
     const pattern = buildIlikePattern(search)
