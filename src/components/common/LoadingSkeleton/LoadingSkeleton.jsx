@@ -1,3 +1,4 @@
+import { useLocale } from '../../../context/LocaleContext'
 import './LoadingSkeleton.css'
 
 export function Spinner({ size = 20, className = '' }) {
@@ -9,6 +10,17 @@ export function InlineLoading({ label = 'Loading...', className = '' }) {
     <div className={`inline-loading ${className}`.trim()} role="status" aria-live="polite">
       <Spinner size={18} />
       <span>{label}</span>
+    </div>
+  )
+}
+
+/** Thin rose bar at the top of the page while a lazy route loads. */
+export function RouteLoader() {
+  const { t } = useLocale()
+  return (
+    <div className="route-loader" role="status" aria-live="polite">
+      <span className="route-loader__bar" aria-hidden="true" />
+      <span className="visually-hidden">{t('common.loading')}</span>
     </div>
   )
 }
@@ -29,14 +41,19 @@ export function TableSkeleton({ rows = 5, cols = 5 }) {
   )
 }
 
+/** Same shape as the coupon-style DealCard: image, details, tear line, stub. */
 export function DealCardSkeleton() {
   return (
-    <div className="skeleton-card" aria-hidden="true">
-      <div className="skeleton skeleton--media" />
-      <div className="skeleton-card__body">
+    <div className="skeleton-deal" aria-hidden="true">
+      <div className="skeleton skeleton--square" />
+      <div className="skeleton-deal__body">
         <div className="skeleton skeleton--line skeleton--sm" />
         <div className="skeleton skeleton--line" />
-        <div className="skeleton skeleton--line skeleton--md" />
+        <div className="skeleton skeleton--price" />
+      </div>
+      <div className="skeleton-deal__stub">
+        <div className="skeleton skeleton--line skeleton--sm" />
+        <div className="skeleton skeleton--pill" />
       </div>
     </div>
   )
@@ -51,6 +68,21 @@ export function StoreCardSkeleton() {
         <div className="skeleton skeleton--line skeleton--sm" />
         <div className="skeleton skeleton--line skeleton--md" />
       </div>
+    </div>
+  )
+}
+
+/** Placeholder for the map area while the map or store data loads. */
+export function MapSkeleton({ className = '' }) {
+  const { t } = useLocale()
+  return (
+    <div className={`map-skeleton ${className}`.trim()} role="status" aria-live="polite">
+      {[1, 2, 3].map((n) => (
+        <span key={n} className={`map-skeleton__pin-wrap map-skeleton__pin-wrap--${n}`} aria-hidden="true">
+          <i className="map-skeleton__pin" />
+        </span>
+      ))}
+      <span className="visually-hidden">{t('common.loading')}</span>
     </div>
   )
 }

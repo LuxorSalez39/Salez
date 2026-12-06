@@ -16,13 +16,34 @@ export function normalizeText(value = '') {
     .trim()
 }
 
+/** Finds a category by its id (UUID) or its slug (women, cosmetics, kids). */
+export function findCategory(cats = [], idOrSlug) {
+  if (!idOrSlug) return null
+  return cats.find((c) => c.id === idOrSlug || c.slug === idOrSlug) || null
+}
+
+/**
+ * True when a deal/store category matches the wanted filter value.
+ * `wanted` may be a UUID, a slug, 'clothing' (women + kids) or 'all'.
+ */
+export function categoryMatches(itemCategoryId, wanted, cats = []) {
+  if (!wanted || wanted === 'all') return true
+  if (wanted === 'clothing') {
+    const slug = findCategory(cats, itemCategoryId)?.slug || itemCategoryId
+    return ['women', 'kids'].includes(slug)
+  }
+  const target = findCategory(cats, wanted)
+  if (target) return itemCategoryId === target.id || itemCategoryId === target.slug
+  return itemCategoryId === wanted
+}
+
 function includesQuery(haystack, query) {
   if (!query) return true
   return normalizeText(haystack).includes(query)
 }
 
 function getCategoryName(id, locale, cats = []) {
-  const category = cats.find((item) => item.id === id)
+  const category = findCategory(cats, id)
   if (!category) return ''
   return locale === 'ar' ? category.nameAr : category.nameEn
 }
@@ -102,10 +123,8 @@ export function countActiveDealFilters(filters) {
   return count
 }
 
-function matchesCategory(deal, category) {
-  if (!category || category === 'all') return true
-  if (category === 'clothing') return ['women', 'kids'].includes(deal.categoryId)
-  return deal.categoryId === category
+function matchesCategory(deal, category, cats = []) {
+  return categoryMatches(deal.categoryId, category, cats)
 }
 
 function matchesMinDiscount(deal, minDiscount) {
@@ -129,7 +148,7 @@ export function filterDeals(allDeals = [], filters, locale = 'en', allStores = [
         ]
         if (!haystacks.some((value) => includesQuery(value, q))) return false
       }
-      if (!matchesCategory(deal, filters.category)) return false
+      if (!matchesCategory(deal, filters.category, cats)) return false
       if (filters.gender && filters.gender !== 'all' && deal.gender !== filters.gender) return false
       if (filters.minPrice && Number(deal.price) < Number(filters.minPrice)) return false
       if (filters.maxPrice && Number(deal.price) > Number(filters.maxPrice)) return false
@@ -202,7 +221,7 @@ export function filterStores(allStores = [], filters, locale = 'en', allDeals = 
         ]
         if (!haystacks.some((value) => includesQuery(value, q))) return false
       }
-      if (filters.category && filters.category !== 'all' && store.categoryId !== filters.category) return false
+      if (!categoryMatches(store.categoryId, filters.category, cats)) return false
       if (filters.location && filters.location !== 'all' && store.locationId !== filters.location) return false
       return true
     })

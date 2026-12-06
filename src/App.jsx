@@ -5,6 +5,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider } from './context/AuthContext.jsx'
 import AppLayout from './components/layout/AppLayout/AppLayout'
 import ProtectedRoute from './components/auth/ProtectedRoute'
+import { RouteLoader } from './components/common/LoadingSkeleton/LoadingSkeleton'
 
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout/AdminLayout'))
 const HomePage = lazy(() => import('./pages/HomePage/HomePage'))
@@ -22,10 +23,6 @@ const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'))
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'))
 const AdminPromotionsPage = lazy(() => import('./pages/admin/AdminPromotionsPage'))
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
-
-function RouteLoader() {
-  return <div className="container" style={{ padding: '48px 0', color: 'var(--text-secondary)' }}>Loading...</div>
-}
 
 export default function App() {
   return (

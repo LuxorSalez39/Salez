@@ -146,3 +146,49 @@
     padding-inline: var(--space-6);
   }
 }
+
+/* Loading state ------------------------------------------------------------ */
+
+.button--loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.button--loading:disabled,
+.button--loading[aria-disabled='true'] {
+  opacity: 0.85;
+}
+
+/* Keep the button's width: hide the content but let it take up space */
+.button--loading .button__label,
+.button--loading .button__icon {
+  visibility: hidden;
+}
+
+.button__dots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.button__dots > i {
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: button-dot 1s ease-in-out infinite;
+}
+.button__dots > i:nth-child(2) { animation-delay: 0.15s; }
+.button__dots > i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes button-dot {
+  0%, 80%, 100% { opacity: 0.35; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button__dots > i { animation: none; opacity: 0.7; }
+}
