@@ -11,7 +11,7 @@ Frontend application (React + Vite) with:
 - Supabase-backed catalog/auth/admin data services
 - Protected admin dashboard (stores, deals, products, categories, promotions)
 - PWA support (manifest, service worker, offline fallback, install prompt)
-- GitHub Pages workflow + Vercel SPA rewrite
+- Vercel SPA rewrite
 
 ## Tech Stack
 
@@ -61,53 +61,50 @@ npm run lint     # ESLint
 
 ```text
 .
-├── .github/workflows/deploy.yml      # GitHub Pages build/deploy (VITE_BASE=/Salez/)
-├── public/
-│   ├── 404.html                      # SPA redirect helper for GitHub Pages
-│   ├── .nojekyll
-│   ├── favicon.png
-│   ├── manifest.webmanifest          # PWA manifest
-│   ├── offline.html                  # Offline fallback page
-│   ├── sw.js                         # Service worker (cache/offline/push handlers)
-│   └── icons/                        # PWA/app icons (192/512/maskable/apple-touch)
-├── src/
-│   ├── assets/                       # Logo/wordmarks and local demo images
-│   ├── components/
-│   │   ├── admin/                    # Admin shell + admin UI (layout/modal/toast)
-│   │   ├── auth/                     # ProtectedRoute
-│   │   ├── common/                   # Shared UI (Logo, EmptyState, Skeleton, PWA prompt, etc.)
-│   │   ├── deals/                    # DealCard, DealGrid
-│   │   ├── layout/                   # AppLayout, Header, Navigation, BottomNav, Footer
-│   │   ├── stores/                   # StoreCard
-│   │   └── ui/                       # Reusable primitives (Button, Badge, Input, SelectMenu, etc.)
-│   ├── context/                      # Locale, Theme, Auth context/providers
-│   ├── data/                         # Legacy mock data files (kept for reference/assets)
-│   ├── hooks/                        # useAuth, useTheme, useDirection, usePreferences
-│   ├── i18n/                         # translations.js (Arabic/English UI strings)
-│   ├── lib/                          # Supabase client helper(s)
-│   ├── pages/
-│   │   ├── HomePage/
-│   │   ├── ExplorePage/
-│   │   ├── StoresPage/               # Stores list + StoreDetailsPage
-│   │   ├── MapPage/
-│   │   ├── AdminLoginPage/
-│   │   ├── admin/                    # Admin CRUD/dashboard pages + admin.css
-│   │   └── design-system/            # Design system showcase
-│   ├── pwa/                          # SW registration + PWA helpers
-│   ├── services/                     # Supabase/catalog/admin/auth service layer
-│   ├── styles/                       # Global design system CSS (tokens/themes/base)
-│   ├── utils/                        # Discovery/filter/sort helpers
-│   ├── App.jsx                       # Route tree + providers
-│   └── main.jsx                      # App bootstrap + global CSS + SW registration
-├── supabase/
-│   ├── reset_and_seed.sql            # Destructive full public-schema reset + seed
-│   ├── seed.sql                      # Seed data (mock content migration)
-│   ├── indexes.sql                   # Performance indexes
-│   └── admin_setup.sql               # Admin/products schema additions + RLS helpers/policies
-├── SUPABASE_SETUP.md                 # Supabase setup notes
-├── vercel.json                       # SPA rewrite for Vercel
-├── vite.config.js                    # Vite config (BASE_URL-aware for GitHub Pages)
-└── package.json
+??? public/
+?   ??? favicon.png
+?   ??? manifest.webmanifest          # PWA manifest
+?   ??? offline.html                  # Offline fallback page
+?   ??? sw.js                         # Service worker (cache/offline/push handlers)
+?   ??? icons/                        # PWA/app icons (192/512/maskable/apple-touch)
+??? src/
+?   ??? assets/                       # Logo/wordmarks and local demo images
+?   ??? components/
+?   ?   ??? admin/                    # Admin shell + admin UI (layout/modal/toast)
+?   ?   ??? auth/                     # ProtectedRoute
+?   ?   ??? common/                   # Shared UI (Logo, EmptyState, Skeleton, PWA prompt, etc.)
+?   ?   ??? deals/                    # DealCard, DealGrid
+?   ?   ??? layout/                   # AppLayout, Header, Navigation, BottomNav, Footer
+?   ?   ??? stores/                   # StoreCard
+?   ?   ??? ui/                       # Reusable primitives (Button, Badge, Input, SelectMenu, etc.)
+?   ??? context/                      # Locale, Theme, Auth context/providers
+?   ??? data/                         # Legacy mock data files (kept for reference/assets)
+?   ??? hooks/                        # useAuth, useTheme, useDirection, usePreferences
+?   ??? i18n/                         # translations.js (Arabic/English UI strings)
+?   ??? lib/                          # Supabase client helper(s)
+?   ??? pages/
+?   ?   ??? HomePage/
+?   ?   ??? ExplorePage/
+?   ?   ??? StoresPage/               # Stores list + StoreDetailsPage
+?   ?   ??? MapPage/
+?   ?   ??? AdminLoginPage/
+?   ?   ??? admin/                    # Admin CRUD/dashboard pages + admin.css
+?   ?   ??? design-system/            # Design system showcase
+?   ??? pwa/                          # SW registration + PWA helpers
+?   ??? services/                     # Supabase/catalog/admin/auth service layer
+?   ??? styles/                       # Global design system CSS (tokens/themes/base)
+?   ??? utils/                        # Discovery/filter/sort helpers
+?   ??? App.jsx                       # Route tree + providers
+?   ??? main.jsx                      # App bootstrap + global CSS + SW registration
+??? supabase/
+?   ??? reset_and_seed.sql            # Destructive full public-schema reset + seed
+?   ??? seed.sql                      # Seed data (mock content migration)
+?   ??? indexes.sql                   # Performance indexes
+?   ??? admin_setup.sql               # Admin/products schema additions + RLS helpers/policies
+??? SUPABASE_SETUP.md                 # Supabase setup notes
+??? vercel.json                       # SPA rewrite for Vercel
+??? vite.config.js                    # Vite config
+??? package.json
 ```
 
 ## Styling (Design System)
@@ -227,7 +224,6 @@ Neutrals and semantic base colors are also tokenized (`--color-gray-*`, success/
 - PWA manifest: `public/manifest.webmanifest`
 - Service worker: `public/sw.js` (registered in production)
 - Offline fallback: `public/offline.html`
-- GitHub Pages SPA support: `public/404.html` + `index.html` redirect restore + `vite.config.js` base handling
 - Vercel SPA rewrite: `vercel.json`
 
 ## Supabase
