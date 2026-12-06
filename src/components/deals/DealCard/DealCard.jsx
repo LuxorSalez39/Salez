@@ -6,7 +6,7 @@ import Badge from '../../ui/Badge/Badge'
 import WhatsAppShareButton from '../../common/WhatsAppShareButton/WhatsAppShareButton'
 import './DealCard.css'
 
-const FALLBACK_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E9E1D5"/><stop offset="100%" stop-color="#D8CBB8"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#8A7B67" font-family="Arial,sans-serif" font-size="28">SALEZ</text></svg>')
+const FALLBACK_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8E0E5"/><stop offset="100%" stop-color="#EFC9D3"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#B5617F" font-family="Arial,sans-serif" font-size="28">SALEZ</text></svg>')
 
 export default function DealCard({
   image,
@@ -22,6 +22,7 @@ export default function DealCard({
   href,
   to,
   dealType,
+  category,
   onClick,
   shareText,
   shareUrl,
@@ -46,7 +47,7 @@ export default function DealCard({
     : `Share ${title || 'this deal'} on WhatsApp`
 
   return (
-    <article className={classes}>
+    <article className={classes} data-category={category || undefined}>
       <div className="deal-card__media">
         <img
           className="deal-card__image"
@@ -55,14 +56,18 @@ export default function DealCard({
           loading="lazy"
           decoding="async"
           width="800"
-          height="1000"
+          height="800"
           onError={() => { if (imgSrc !== FALLBACK_IMAGE) setImgSrc(FALLBACK_IMAGE) }}
         />
-        <div className="deal-card__badges">
-          {discountLabel ? <Badge variant="discount">{discountLabel}</Badge> : null}
-          {featured ? <Badge variant="featured">{t('deal.featured')}</Badge> : null}
-          {dealType ? <Badge variant="new">{dealType}</Badge> : null}
-        </div>
+        {discountLabel ? (
+          <span className="deal-card__ribbon" dir="ltr">{discountLabel}</span>
+        ) : null}
+        {featured || dealType ? (
+          <div className="deal-card__badges">
+            {featured ? <Badge variant="featured">{t('deal.featured')}</Badge> : null}
+            {dealType ? <Badge variant="new">{dealType}</Badge> : null}
+          </div>
+        ) : null}
         <WhatsAppShareButton
           variant="card"
           text={shareText || defaultShareText}
@@ -99,20 +104,21 @@ export default function DealCard({
             </span>
           ) : null}
         </div>
+      </div>
 
-        <div className="deal-card__footer">
-          {savings ? (
-            <span className="deal-card__savings">
-              {t('deal.save')} {savings}
-            </span>
-          ) : (
-            <span />
-          )}
-          <span className="deal-card__cta" aria-hidden="true">
-            {t('deal.view')}
-            <ArrowUpRight className="icon icon--directional" size={15} strokeWidth={1.8} />
+      {/* Coupon stub: dashed tear line with side notches (see DealCard.css) */}
+      <div className="deal-card__stub">
+        {savings ? (
+          <span className="deal-card__savings">
+            {t('deal.save')} {savings}
           </span>
-        </div>
+        ) : (
+          <span />
+        )}
+        <span className="deal-card__cta" aria-hidden="true">
+          {t('deal.view')}
+          <ArrowUpRight className="icon icon--directional" size={15} strokeWidth={1.8} />
+        </span>
       </div>
     </article>
   )

@@ -1,9 +1,19 @@
+/* ==========================================================================
+   Deal card: coupon / ticket style
+   Top: image + discount ribbon. Middle: details. Bottom: stub, separated by a
+   dashed tear line with half-circle notches on both sides.
+   ========================================================================== */
+
 .deal-card {
+  --notch-size: 22px;
+  /* Must match whatever sits behind the card (see .home-section--alt below) */
+  --notch-bg: var(--bg);
+  --coupon-accent: var(--accent);
+
   position: relative;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -12,17 +22,51 @@
 .deal-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-hover); transform: translateY(-3px); }
 .deal-card--featured { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
 
-.deal-card__media { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--image-placeholder); }
+.deal-card[data-category='women'] { --coupon-accent: var(--cat-women); }
+.deal-card[data-category='cosmetics'] { --coupon-accent: var(--cat-cosmetics); }
+.deal-card[data-category='kids'] { --coupon-accent: var(--cat-kids); }
+
+.home-section--alt .deal-card { --notch-bg: var(--surface-2); }
+
+/* Media ------------------------------------------------------------------ */
+.deal-card__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: var(--image-placeholder);
+  border-start-start-radius: calc(var(--radius-lg) - 1px);
+  border-start-end-radius: calc(var(--radius-lg) - 1px);
+  border-block-end: 3px solid var(--coupon-accent);
+}
 .deal-card__image { inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform var(--transition-slow) var(--ease-elegant); }
 .deal-card:hover .deal-card__image { transform: scale(1.04); }
 
+/* Discount ribbon, flush with the card edge */
+.deal-card__ribbon {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: 0;
+  z-index: var(--z-raised);
+  padding: 0.3rem 0.75rem 0.3rem 0.625rem;
+  border-start-end-radius: var(--radius-full);
+  border-end-end-radius: var(--radius-full);
+  background: var(--sale);
+  color: var(--sale-contrast);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
 .deal-card__badges {
-  position: absolute; inset-block-start: var(--space-3); inset-inline-start: var(--space-3);
+  position: absolute; inset-block-end: var(--space-3); inset-inline-start: var(--space-3);
   display: flex; flex-wrap: wrap; gap: 0.375rem; z-index: var(--z-raised); max-inline-size: calc(100% - 1.5rem);
 }
+
+/* Details ---------------------------------------------------------------- */
 .deal-card__content { display: flex; flex: 1; flex-direction: column; gap: 0.375rem; padding: var(--space-4); }
 .deal-card__store-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-.deal-card__store { overflow: hidden; color: var(--text-muted); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.deal-card__store { overflow: hidden; color: var(--text-muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; text-overflow: ellipsis; white-space: nowrap; }
 .deal-card__location { flex: none; color: var(--text-muted); font-size: 0.6875rem; white-space: nowrap; }
 
 .deal-card__title { margin: 0; font-family: var(--font-heading); font-size: clamp(0.9375rem, 1.5vw, 1.0625rem); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
@@ -32,17 +76,63 @@
 .deal-card__title a:focus-visible::after { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; border-radius: var(--radius-lg); }
 
 .deal-card__prices { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-block-start: auto; padding-block-start: var(--space-2); }
-.deal-card__price { color: var(--text-primary); font-family: var(--font-body); font-size: 1.0625rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.deal-card__price { color: var(--text-primary); font-family: var(--font-body); font-size: 1.1875rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .deal-card__old-price { color: var(--text-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-decoration: line-through; }
 
-.deal-card__footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: 1.5rem; padding-block-start: var(--space-3); border-block-start: 1px solid var(--border); }
-.deal-card__savings { color: var(--sale); font-size: 0.75rem; font-weight: 700; }
-.deal-card__cta { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; white-space: nowrap; transition: color var(--transition-normal); }
-.deal-card:hover .deal-card__cta { color: var(--text-primary); }
+/* Stub + tear line ------------------------------------------------------- */
+.deal-card__stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: 3.25rem;
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 2px dashed var(--border-strong);
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}
+
+/* Half-circle notches: a full circle centred on the card edge, with the
+   outer half clipped away so only the inner arc shows. */
+.deal-card__stub::before,
+.deal-card__stub::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--notch-size) / -2 - 1px);
+  inline-size: var(--notch-size);
+  block-size: var(--notch-size);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--notch-bg);
+  pointer-events: none;
+}
+.deal-card__stub::before { inset-inline-start: calc(var(--notch-size) / -2 - 1px); clip-path: inset(0 0 0 50%); }
+.deal-card__stub::after { inset-inline-end: calc(var(--notch-size) / -2 - 1px); clip-path: inset(0 50% 0 0); }
+html[dir='rtl'] .deal-card__stub::before { clip-path: inset(0 50% 0 0); }
+html[dir='rtl'] .deal-card__stub::after { clip-path: inset(0 0 0 50%); }
+
+.deal-card__savings { color: var(--sale); font-size: 0.8125rem; font-weight: 700; }
+.deal-card__cta {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.375rem 0.75rem; border-radius: var(--radius-full);
+  background: var(--action); color: var(--action-text);
+  font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+  transition: background var(--transition-normal);
+}
+.deal-card:hover .deal-card__cta { background: var(--action-hover); }
 
 @media (max-width: 479px) {
+  .deal-card { --notch-size: 18px; }
   .deal-card__content { padding: var(--space-3); gap: 0.25rem; }
   .deal-card__location { display: none; }
   .deal-card__cta { display: none; }
-  .deal-card__price { font-size: 1rem; }
+  .deal-card__stub { padding: var(--space-2) var(--space-3); min-block-size: 2.75rem; }
+  .deal-card__price { font-size: 1.0625rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deal-card, .deal-card__image, .deal-card__cta { transition: none; }
+  .deal-card:hover { transform: none; }
+  .deal-card:hover .deal-card__image { transform: none; }
 }

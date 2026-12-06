@@ -96,6 +96,7 @@ create table public.deals (
   original_price numeric,
   sale_price numeric,
   discount_percent numeric,
+  discount_percentage numeric(5,2) generated always as (coalesce(discount_percent, 0::numeric)) stored,
   starts_at timestamptz,
   ends_at timestamptz,
   is_active boolean not null default true,
@@ -519,5 +520,8 @@ on conflict (id) do update set
 
 -- commit; (handled by reset script)
 
+-- Refresh PostgREST schema cache (important after DROP/CREATE SCHEMA)
+notify pgrst, 'reload schema';
+notify pgrst, 'reload config';
 
 commit;

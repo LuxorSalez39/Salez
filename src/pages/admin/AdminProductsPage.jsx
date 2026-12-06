@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, Pencil, Trash2, X } from 'lucide-react'
 import { adminService } from '../../services/adminService'
 import { useLocale } from '../../context/LocaleContext'
 import { useToast } from '../../components/admin/Toast/useToast'
 import Modal from '../../components/admin/Modal/Modal'
+import { TableSkeleton } from '../../components/common/LoadingSkeleton/LoadingSkeleton'
 import '../admin/admin.css'
 
 const empty = { name_en:'', name_ar:'', description_en:'', description_ar:'', price:'', store_id:'', category_id:'', is_active:true, images:[''] }
@@ -15,17 +16,22 @@ export default function AdminProductsPage() {
   const [stores, setStores] = useState([]); const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
-  const [modal, setModal] = useState(false); const [saving, setSaving] = useState(false)
+  const [modal, setModal] = useState(false); const [saving, setSaving] = useState(false); const [busyId, setBusyId] = useState(null)
   const [form, setForm] = useState(empty); const [editingId, setEditingId] = useState(null)
 
-  const load = async () => {
-    setLoading(true)
-    try {
-      const [p, s, c] = await Promise.all([adminService.listProducts({ pageSize: 100, search: q }), adminService.listStores({ pageSize: 100 }), adminService.listCategories()])
-      setItems(p.items || []); setStores(s.items || []); setCategories(c || [])
-    } catch (e) { toast.error(e.message) } finally { setLoading(false) }
-  }
-  useEffect(() => { load() }, []) // eslint-disable-line
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      setLoading(true)
+      try {
+        const [pRes, s, c] = await Promise.all([adminService.listProducts({ pageSize: 100, search: '' }), adminService.listStores({ pageSize: 100 }), adminService.listCategories()])
+        if (!alive) return
+        setItems(pRes.items || []); setStores(s.items || []); setCategories(c || [])
+      } catch (e) { if (alive) toast.error(e.message) } finally { if (alive) setLoading(false) }
+    })()
+    return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const set = (k,v) => setForm(f=>({...f,[k]:v}))
   const openNew = () => { setEditingId(null); setForm(empty); setModal(true) }
@@ -39,46 +45,60 @@ export default function AdminProductsPage() {
   const addImage = () => setForm(f => ({...f, images:[...f.images, '']}))
   const removeImage = (i) => setForm(f => ({...f, images:f.images.filter((_,idx)=>idx!==i)}))
 
+  const enrich = (saved, base = {}) => {
+    const store = stores.find((s) => s.id === (saved.store_id || null)) || base.store || null
+    const category = categories.find((c) => c.id === (saved.category_id || null)) || base.category || null
+    const imageUrls = form.images.map(s=>s.trim()).filter(Boolean)
+    const product_images = (base.product_images && editingId) ? imageUrls.map((url,i)=>({ id: base.product_images[i]?.id || `tmp-${i}`, image_url:url, display_order:i })) : imageUrls.map((url,i)=>({ id:`tmp-${i}`, image_url:url, display_order:i }))
+    return { ...base, ...saved, store, category, product_images }
+  }
+
   const save = async (e) => {
     e.preventDefault(); setSaving(true)
     try {
       const payload = { name_en:form.name_en, name_ar:form.name_ar, description_en:form.description_en||null, description_ar:form.description_ar||null, price: form.price===''?null:Number(form.price), store_id:form.store_id||null, category_id:form.category_id||null, is_active:!!form.is_active }
       const imageUrls = form.images.map(s=>s.trim()).filter(Boolean)
-      if (editingId) await adminService.updateProduct(editingId, payload, imageUrls)
-      else await adminService.createProduct(payload, imageUrls)
-      toast.success(ar?'تم الحفظ':'Saved'); setModal(false); load()
+      const saved = editingId ? await adminService.updateProduct(editingId, payload, imageUrls) : await adminService.createProduct(payload, imageUrls)
+      const next = enrich(saved, items.find((x)=>x.id === (saved?.id || editingId)) || {})
+      setItems((prev) => prev.some((x)=>x.id===next.id) ? prev.map((x)=>x.id===next.id?{...x,...next}:x) : [next, ...prev])
+      toast.success(ar?'?? ?????':'Saved'); setModal(false)
     } catch (e2) { toast.error(e2.message) } finally { setSaving(false) }
   }
-  const remove = async (id) => { if (!confirm(ar?'حذف المنتج؟':'Delete this product?')) return; try { await adminService.deleteProduct(id); toast.success(ar?'تم الحذف':'Deleted'); load() } catch(e){ toast.error(e.message) } }
+  const remove = async (id) => { if (!confirm(ar?'??? ???????':'Delete this product?')) return; setBusyId(id); try { await adminService.deleteProduct(id); setItems((prev)=>prev.filter((x)=>x.id!==id)); toast.success(ar?'?? ?????':'Deleted') } catch(e){ toast.error(e.message) } finally { setBusyId(null) } }
+
+  const filtered = items.filter((p) => {
+    const term = q.trim().toLowerCase(); if (!term) return true
+    return [p.name_en,p.name_ar,p.store?.name_en,p.store?.name_ar].some((v)=>String(v||'').toLowerCase().includes(term))
+  })
 
   return (
     <div className="admin-page">
       <div className="admin-page__header">
-        <div><h1 className="admin-page__title">{ar?'المنتجات':'Products'}</h1><p className="admin-page__subtitle">{ar?'إدارة المنتجات وصور متعددة لكل منتج.':'Manage products with multiple images per product.'}</p></div>
-        <div className="admin-page__actions"><button className="button button--primary button--small" onClick={openNew}><Plus size={16}/> {ar?'إضافة منتج':'Add product'}</button></div>
+        <div><h1 className="admin-page__title">{ar?'????????':'Products'}</h1><p className="admin-page__subtitle">{ar?'????? ???????? ?? ??? ?????? ??? ????.':'Manage products with multiple images per product.'}</p></div>
+        <div className="admin-page__actions"><button className="button button--primary button--small" onClick={openNew}><Plus size={16}/> {ar?'????? ????':'Add product'}</button></div>
       </div>
 
       <div className="admin-card">
         <div className="admin-card__header">
-          <h2 className="admin-card__title">{ar?'كل المنتجات':'All products'} ({items.length})</h2>
-          <div className="admin-toolbar"><input className="input" placeholder={ar?'بحث...':'Search...'} value={q} onChange={e=>setQ(e.target.value)} /><button className="button button--secondary button--small" onClick={load}>{ar?'بحث/تحديث':'Search/Refresh'}</button></div>
+          <h2 className="admin-card__title">{ar?'?? ????????':'All products'} ({filtered.length})</h2>
+          <div className="admin-toolbar"><input className="input" placeholder={ar?'???...':'Search...'} value={q} onChange={e=>setQ(e.target.value)} /></div>
         </div>
         <div className="admin-table-wrap">
           <table className="admin-table">
-            <thead><tr><th>{ar?'المنتج':'Product'}</th><th>{ar?'المتجر':'Store'}</th><th>{ar?'السعر':'Price'}</th><th>{ar?'الصور':'Images'}</th><th>{ar?'الحالة':'Status'}</th><th>{ar?'إجراءات':'Actions'}</th></tr></thead>
+            <thead><tr><th>{ar?'??????':'Product'}</th><th>{ar?'??????':'Store'}</th><th>{ar?'?????':'Price'}</th><th>{ar?'?????':'Images'}</th><th>{ar?'??????':'Status'}</th><th>{ar?'???????':'Actions'}</th></tr></thead>
             <tbody>
-              {loading ? <tr><td colSpan="6" className="admin-empty">{ar?'جاري التحميل...':'Loading...'}</td></tr> : null}
-              {!loading && !items.length ? <tr><td colSpan="6" className="admin-empty">{ar?'لا يوجد منتجات. إذا لم يكن جدول products موجودًا، شغّل supabase/admin_setup.sql.':'No products found. If the products table does not exist, run supabase/admin_setup.sql.'}</td></tr> : null}
-              {items.map((p) => (
-                <tr key={p.id}>
-                  <td><div className="admin-table__main">{ar?p.name_ar:p.name_en}</div><div className="admin-table__sub">{ar?p.category?.name_ar:p.category?.name_en || '—'}</div></td>
-                  <td>{ar?p.store?.name_ar:p.store?.name_en || '—'}</td>
-                  <td>{p.price ?? '—'}</td>
+              {loading ? <TableSkeleton rows={6} cols={6} /> : null}
+              {!loading && !filtered.length ? <tr><td colSpan="6" className="admin-empty">{ar?'?? ???? ??????. ??? ?? ??? ???? products ???????? ???? supabase/admin_setup.sql.':'No products found. If the products table does not exist, run supabase/admin_setup.sql.'}</td></tr> : null}
+              {!loading && filtered.map((p) => (
+                <tr key={p.id} style={busyId===p.id?{opacity:.6}:undefined}>
+                  <td><div className="admin-table__main">{ar?p.name_ar:p.name_en}</div><div className="admin-table__sub">{ar?p.category?.name_ar:p.category?.name_en || '-'}</div></td>
+                  <td>{ar?p.store?.name_ar:p.store?.name_en || '-'}</td>
+                  <td>{p.price ?? '-'}</td>
                   <td>{(p.product_images||[]).length}</td>
-                  <td><span className={`admin-pill ${p.is_active?'admin-pill--success':'admin-pill--warn'}`}>{p.is_active?(ar?'نشط':'Active'):(ar?'غير نشط':'Inactive')}</span></td>
+                  <td><span className={`admin-pill ${p.is_active?'admin-pill--success':'admin-pill--warn'}`}>{p.is_active?(ar?'???':'Active'):(ar?'??? ???':'Inactive')}</span></td>
                   <td><div className="admin-table__actions">
-                    <button className="button button--secondary button--small" onClick={()=>openEdit(p)}><Pencil size={14}/></button>
-                    <button className="button button--secondary button--small" onClick={()=>remove(p.id)}><Trash2 size={14}/></button>
+                    <button className="button button--secondary button--small" onClick={()=>openEdit(p)} disabled={busyId===p.id}><Pencil size={14}/></button>
+                    <button className="button button--secondary button--small" onClick={()=>remove(p.id)} disabled={busyId===p.id}><Trash2 size={14}/></button>
                   </div></td>
                 </tr>
               ))}
@@ -87,21 +107,21 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      <Modal open={modal} title={editingId?(ar?'تعديل منتج':'Edit product'):(ar?'إضافة منتج':'Add product')} onClose={()=>setModal(false)} wide footer={<><button className="button button--secondary" onClick={()=>setModal(false)}>{ar?'إلغاء':'Cancel'}</button><button className="button button--primary" disabled={saving} onClick={save}>{saving?(ar?'جارٍ الحفظ...':'Saving...'):(ar?'حفظ':'Save')}</button></>}>
+      <Modal open={modal} title={editingId?(ar?'????? ????':'Edit product'):(ar?'????? ????':'Add product')} onClose={()=>setModal(false)} wide footer={<><button className="button button--secondary" onClick={()=>setModal(false)} disabled={saving}>{ar?'?????':'Cancel'}</button><button className="button button--primary" disabled={saving} onClick={save}>{saving?(ar?'???? ?????...':'Saving...'):(ar?'???':'Save')}</button></>}>
         <form className="admin-form" onSubmit={save}>
           <div className="admin-form__grid">
-            <label>{ar?'الاسم (EN)':'Name (EN)'}<input className="input" value={form.name_en} onChange={e=>set('name_en',e.target.value)} required /></label>
-            <label>{ar?'الاسم (AR)':'Name (AR)'}<input className="input" value={form.name_ar} onChange={e=>set('name_ar',e.target.value)} required /></label>
-            <label className="span-2">{ar?'الوصف (EN)':'Description (EN)'}<textarea className="input" value={form.description_en} onChange={e=>set('description_en',e.target.value)} /></label>
-            <label className="span-2">{ar?'الوصف (AR)':'Description (AR)'}<textarea className="input" value={form.description_ar} onChange={e=>set('description_ar',e.target.value)} /></label>
-            <label>{ar?'المتجر':'Store'}<select className="input" value={form.store_id} onChange={e=>set('store_id',e.target.value)}><option value="">{ar?'اختر':'Select'}</option>{stores.map(s=><option key={s.id} value={s.id}>{ar?s.name_ar:s.name_en}</option>)}</select></label>
-            <label>{ar?'التصنيف':'Category'}<select className="input" value={form.category_id} onChange={e=>set('category_id',e.target.value)}><option value="">{ar?'اختر':'Select'}</option>{categories.map(c=><option key={c.id} value={c.id}>{ar?c.name_ar:c.name_en}</option>)}</select></label>
-            <label>{ar?'السعر':'Price'}<input className="input" type="number" value={form.price} onChange={e=>set('price',e.target.value)} /></label>
-            <label className="admin-form__check"><input type="checkbox" checked={!!form.is_active} onChange={e=>set('is_active',e.target.checked)} /> {ar?'نشط':'Active'}</label>
+            <label>{ar?'????? (EN)':'Name (EN)'}<input className="input" value={form.name_en} onChange={e=>set('name_en',e.target.value)} required /></label>
+            <label>{ar?'????? (AR)':'Name (AR)'}<input className="input" value={form.name_ar} onChange={e=>set('name_ar',e.target.value)} required /></label>
+            <label className="span-2">{ar?'????? (EN)':'Description (EN)'}<textarea className="input" value={form.description_en} onChange={e=>set('description_en',e.target.value)} /></label>
+            <label className="span-2">{ar?'????? (AR)':'Description (AR)'}<textarea className="input" value={form.description_ar} onChange={e=>set('description_ar',e.target.value)} /></label>
+            <label>{ar?'??????':'Store'}<select className="input" value={form.store_id} onChange={e=>set('store_id',e.target.value)}><option value="">{ar?'????':'Select'}</option>{stores.map(s=><option key={s.id} value={s.id}>{ar?s.name_ar:s.name_en}</option>)}</select></label>
+            <label>{ar?'???????':'Category'}<select className="input" value={form.category_id} onChange={e=>set('category_id',e.target.value)}><option value="">{ar?'????':'Select'}</option>{categories.map(c=><option key={c.id} value={c.id}>{ar?c.name_ar:c.name_en}</option>)}</select></label>
+            <label>{ar?'?????':'Price'}<input className="input" type="number" value={form.price} onChange={e=>set('price',e.target.value)} /></label>
+            <label className="admin-form__check"><input type="checkbox" checked={!!form.is_active} onChange={e=>set('is_active',e.target.checked)} /> {ar?'???':'Active'}</label>
             <div className="span-2" style={{display:'grid', gap:8}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8}}>
-                <strong style={{fontSize:'.9rem'}}>{ar?'صور المنتج (روابط متعددة)':'Product images (multiple URLs)'}</strong>
-                <button type="button" className="button button--secondary button--small" onClick={addImage}><Plus size={14}/> {ar?'إضافة صورة':'Add image'}</button>
+                <strong style={{fontSize:'.9rem'}}>{ar?'??? ?????? (????? ??????)':'Product images (multiple URLs)'}</strong>
+                <button type="button" className="button button--secondary button--small" onClick={addImage}><Plus size={14}/> {ar?'????? ????':'Add image'}</button>
               </div>
               {form.images.map((img, i) => (
                 <div key={i} style={{display:'flex',gap:8,alignItems:'center'}}>
@@ -109,7 +129,7 @@ export default function AdminProductsPage() {
                   {form.images.length > 1 ? <button type="button" className="button button--secondary button--small" onClick={()=>removeImage(i)} aria-label="Remove"><X size={14}/></button> : null}
                 </div>
               ))}
-              <span className="admin-help">{ar?'يمكنك إضافة أكثر من رابط صورة. سيتم حفظها بترتيب العرض.':'Add multiple image URLs. They are saved in display order.'}</span>
+              <span className="admin-help">{ar?'??? ???? ?? ???? ????. ???? ????? ????????.':'Add multiple image URLs. They are saved in display order.'}</span>
             </div>
           </div>
         </form>
@@ -117,4 +137,3 @@ export default function AdminProductsPage() {
     </div>
   )
 }
-

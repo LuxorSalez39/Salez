@@ -4,6 +4,7 @@ import { adminService } from '../../services/adminService'
 import { useLocale } from '../../context/LocaleContext'
 import { useToast } from '../../components/admin/Toast/useToast'
 import Modal from '../../components/admin/Modal/Modal'
+import { TableSkeleton } from '../../components/common/LoadingSkeleton/LoadingSkeleton'
 import '../admin/admin.css'
 
 const emptyDeal = {
@@ -79,32 +80,30 @@ export default function AdminDealsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [modal, setModal] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [busyId, setBusyId] = useState(null)
   const [form, setForm] = useState(emptyDeal)
   const [editingId, setEditingId] = useState(null)
 
-  const load = async () => {
-    setLoading(true)
-    try {
-      const [dRes, sRes, cRes, lRes] = await Promise.all([
-        adminService.listDeals({ page: 1, pageSize: 100, search: q, status: statusFilter }),
-        adminService.listStores({ page: 1, pageSize: 200 }),
-        adminService.listCategories(),
-        adminService.listLocations(),
-      ])
-      setDeals(dRes.items || [])
-      setStores(sRes.items || [])
-      setCategories(cRes || [])
-      setLocations(lRes || [])
-    } catch (e) {
-      toast.error(e.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    load()
+    let alive = true
+    ;(async () => {
+      setLoading(true)
+      try {
+        const [dRes, sRes, cRes, lRes] = await Promise.all([
+          adminService.listDeals({ page: 1, pageSize: 100, search: '', status: statusFilter }),
+          adminService.listStores({ page: 1, pageSize: 200 }),
+          adminService.listCategories(),
+          adminService.listLocations(),
+        ])
+        if (!alive) return
+        setDeals(dRes.items || [])
+        setStores(sRes.items || [])
+        setCategories(cRes || [])
+        setLocations(lRes || [])
+      } catch (e) { if (alive) toast.error(e.message) }
+      finally { if (alive) setLoading(false) }
+    })()
+    return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter])
 
@@ -166,83 +165,64 @@ export default function AdminDealsPage() {
     })
   }
 
+  const enrichDeal = (saved, base = {}) => {
+    const store = stores.find((st) => st.id === (saved.store_id || null)) || base.store || null
+    const category = categories.find((c) => c.id === (saved.category_id || null)) || base.category || null
+    const location = locations.find((l) => l.id === (saved.location_id || null)) || base.location || null
+    return { ...base, ...saved, store, category, location }
+  }
+  const patchLocal = (id, patch) => setDeals((prev) => prev.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+
   const save = async (e) => {
     e.preventDefault()
     setSaving(true)
     try {
       const origNum = form.original_price === '' ? null : Number(form.original_price)
       const saleNum = form.sale_price === '' ? null : Number(form.sale_price)
-      const pctNum =
-        form.discount_percent === ''
-          ? null
-          : Math.max(0, Math.min(100, Number(form.discount_percent)))
+      const pctNum = form.discount_percent === '' ? null : Math.max(0, Math.min(100, Number(form.discount_percent)))
       const validPct = pctNum !== null && Number.isFinite(pctNum) ? pctNum : null
-
       const payload = {
-        title_en: form.title_en.trim(),
-        title_ar: form.title_ar.trim(),
-        description_en: form.description_en.trim() || null,
-        description_ar: form.description_ar.trim() || null,
+        title_en: form.title_en.trim(), title_ar: form.title_ar.trim(),
+        description_en: form.description_en.trim() || null, description_ar: form.description_ar.trim() || null,
         image_url: form.image_url.trim() || null,
-        store_id: form.store_id || null,
-        category_id: form.category_id || null,
-        location_id: form.location_id || null,
-        deal_type: form.deal_type || 'discount',
-        gender: form.gender || 'unisex',
+        store_id: form.store_id || null, category_id: form.category_id || null, location_id: form.location_id || null,
+        deal_type: form.deal_type || 'discount', gender: form.gender || 'unisex',
         original_price: origNum !== null && Number.isFinite(origNum) ? origNum : null,
         sale_price: saleNum !== null && Number.isFinite(saleNum) ? saleNum : null,
         discount_percent: validPct,
         starts_at: fromDatetimeLocal(form.starts_at) || new Date().toISOString(),
-        ends_at:
-          fromDatetimeLocal(form.ends_at) ||
-          new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        is_active: Boolean(form.is_active),
-        is_featured: Boolean(form.is_featured),
+        ends_at: fromDatetimeLocal(form.ends_at) || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        is_active: Boolean(form.is_active), is_featured: Boolean(form.is_featured),
       }
-
-      if (editingId) {
-        await adminService.updateDeal(editingId, payload)
-      } else {
-        await adminService.createDeal(payload)
-      }
-
-      toast.success(ar ? 'تم حفظ العرض' : 'Deal saved')
+      const saved = editingId ? await adminService.updateDeal(editingId, payload) : await adminService.createDeal(payload)
+      const nextRow = enrichDeal(saved, deals.find((x) => x.id === (saved?.id || editingId)) || {})
+      setDeals((prev) => {
+        const exists = prev.some((x) => x.id === nextRow.id)
+        if (exists) return prev.map((x) => (x.id === nextRow.id ? { ...x, ...nextRow } : x))
+        return [nextRow, ...prev]
+      })
+      toast.success(ar ? '?? ??? ?????' : 'Deal saved')
       setModal(false)
-      await load()
-    } catch (err) {
-      toast.error(err.message)
-    } finally {
-      setSaving(false)
-    }
+    } catch (err) { toast.error(err.message) } finally { setSaving(false) }
   }
 
   const remove = async (id) => {
-    if (!confirm(ar ? 'حذف هذا العرض؟' : 'Delete this deal?')) return
-    try {
-      await adminService.deleteDeal(id)
-      toast.success(ar ? 'تم حذف العرض' : 'Deal deleted')
-      await load()
-    } catch (err) {
-      toast.error(err.message)
-    }
+    if (!confirm(ar ? '??? ??? ??????' : 'Delete this deal?')) return
+    setBusyId(id)
+    try { await adminService.deleteDeal(id); setDeals((prev) => prev.filter((x) => x.id !== id)); toast.success(ar ? '?? ??? ?????' : 'Deal deleted') }
+    catch (err) { toast.error(err.message) } finally { setBusyId(null) }
   }
 
   const toggleFeatured = async (d) => {
-    try {
-      await adminService.updateDeal(d.id, { is_featured: !d.is_featured })
-      await load()
-    } catch (err) {
-      toast.error(err.message)
-    }
+    setBusyId(d.id)
+    try { const saved = await adminService.updateDeal(d.id, { is_featured: !d.is_featured }); patchLocal(d.id, saved) }
+    catch (err) { toast.error(err.message) } finally { setBusyId(null) }
   }
 
   const toggleActive = async (d) => {
-    try {
-      await adminService.updateDeal(d.id, { is_active: !d.is_active })
-      await load()
-    } catch (err) {
-      toast.error(err.message)
-    }
+    setBusyId(d.id)
+    try { const saved = await adminService.updateDeal(d.id, { is_active: !d.is_active }); patchLocal(d.id, saved) }
+    catch (err) { toast.error(err.message) } finally { setBusyId(null) }
   }
 
   return (
@@ -301,13 +281,7 @@ export default function AdminDealsPage() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan="6" className="admin-empty">
-                    {ar ? 'جاري التحميل...' : 'Loading...'}
-                  </td>
-                </tr>
-              ) : null}
+              {loading ? <TableSkeleton rows={6} cols={6} /> : null}
 
               {!loading && !filtered.length ? (
                 <tr>
@@ -320,7 +294,7 @@ export default function AdminDealsPage() {
               {filtered.map((d) => {
                 const discountPct = getDisplayDiscount(d)
                 return (
-                  <tr key={d.id}>
+                  <tr key={d.id} style={busyId === d.id ? { opacity: 0.6 } : undefined}>
                     <td>
                       <div className="admin-table__main">{ar ? d.title_ar : d.title_en}</div>
                       <div className="admin-table__sub">
@@ -353,6 +327,7 @@ export default function AdminDealsPage() {
                           className="button button--secondary button--small"
                           onClick={() => openEdit(d)}
                           title="Edit"
+                          disabled={busyId === d.id}
                         >
                           <Pencil size={14} />
                         </button>
@@ -360,6 +335,7 @@ export default function AdminDealsPage() {
                           className="button button--secondary button--small"
                           onClick={() => toggleActive(d)}
                           title="Toggle active"
+                          disabled={busyId === d.id}
                         >
                           {d.is_active ? <EyeOff size={14} /> : <Eye size={14} />}
                         </button>
@@ -367,6 +343,7 @@ export default function AdminDealsPage() {
                           className="button button--secondary button--small"
                           onClick={() => toggleFeatured(d)}
                           title="Feature"
+                          disabled={busyId === d.id}
                         >
                           <Star size={14} />
                         </button>
@@ -374,6 +351,7 @@ export default function AdminDealsPage() {
                           className="button button--secondary button--small"
                           onClick={() => remove(d.id)}
                           title="Delete"
+                          disabled={busyId === d.id}
                         >
                           <Trash2 size={14} />
                         </button>
