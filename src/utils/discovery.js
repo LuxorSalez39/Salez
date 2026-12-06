@@ -104,7 +104,7 @@ export function countActiveDealFilters(filters) {
 
 function matchesCategory(deal, category) {
   if (!category || category === 'all') return true
-  if (category === 'clothing') return ['men', 'women', 'kids'].includes(deal.categoryId)
+  if (category === 'clothing') return ['women', 'kids'].includes(deal.categoryId)
   return deal.categoryId === category
 }
 

@@ -17,7 +17,7 @@ import SelectMenu from '../../components/ui/SelectMenu/SelectMenu'
 import './ExplorePage.css'
 
 const DISCOUNT_OPTIONS = ['10', '20', '30', '50']
-const CATEGORY_OPTIONS = ['all',  'women', 'kids']
+const CATEGORY_OPTIONS = ['all', 'clothing', 'cosmetics']
 
 function useDebounce(value, delay = 300) {
   const [v, setV] = useState(value)
@@ -33,7 +33,7 @@ function FiltersPanel({ filters, setFilter, clearAll, activeCount, locale, t, mo
         <div className="explore-filters__chips">
           {['all', 'men', 'women', 'kids'].map((v) => (
             <button key={v} type="button" className={`chip${filters.gender === v ? ' chip--active' : ''}`} onClick={() => setFilter('gender', v)}>
-              {v === 'all' ? t('filters.all') : t(`categories.${v}`)}
+              {v === 'all' ? t('filters.all') : v === 'clothing' ? t('filters.clothing') : t(`categories.${v}`)}
             </button>
           ))}
         </div>
@@ -130,23 +130,23 @@ export default function ExplorePage() {
 
   useEffect(() => {
     const aliveRef = { current: true }
-    ;(async () => {
-      try {
-        const [d, s, c, l] = await Promise.all([
-          catalogService.getDeals(),
-          catalogService.getStores(),
-          catalogService.getCategories(),
-          catalogService.getLocations(),
-        ])
-        if (!aliveRef.current) return
-        setAllDeals(Array.isArray(d) ? d : []); setAllStores(Array.isArray(s) ? s : []); setCategories(Array.isArray(c) ? c : []); setLocations(Array.isArray(l) ? l : []); setDealTypes(catalogService.getDealTypes() || [])
-        setError(null)
-      } catch (err) {
-        if (aliveRef.current) setError(err?.message || 'Failed to load deals')
-      } finally {
-        if (aliveRef.current) setLoading(false)
-      }
-    })()
+      ; (async () => {
+        try {
+          const [d, s, c, l] = await Promise.all([
+            catalogService.getDeals(),
+            catalogService.getStores(),
+            catalogService.getCategories(),
+            catalogService.getLocations(),
+          ])
+          if (!aliveRef.current) return
+          setAllDeals(Array.isArray(d) ? d : []); setAllStores(Array.isArray(s) ? s : []); setCategories(Array.isArray(c) ? c : []); setLocations(Array.isArray(l) ? l : []); setDealTypes(catalogService.getDealTypes() || [])
+          setError(null)
+        } catch (err) {
+          if (aliveRef.current) setError(err?.message || 'Failed to load deals')
+        } finally {
+          if (aliveRef.current) setLoading(false)
+        }
+      })()
     return () => { aliveRef.current = false }
   }, [reloadToken])
 
@@ -170,7 +170,7 @@ export default function ExplorePage() {
     setSearch('')
     setVisibleCount(12)
     const next = new URLSearchParams(params)
-    ;['search','q','category','gender','minPrice','maxPrice','minDiscount','discount','dealType','type','store','location','min','max','sort'].forEach((k) => next.delete(k))
+      ;['search', 'q', 'category', 'gender', 'minPrice', 'maxPrice', 'minDiscount', 'discount', 'dealType', 'type', 'store', 'location', 'min', 'max', 'sort'].forEach((k) => next.delete(k))
     setParams(next, { replace: true })
   }
 
