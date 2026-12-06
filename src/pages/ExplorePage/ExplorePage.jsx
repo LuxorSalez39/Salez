@@ -17,7 +17,7 @@ import SelectMenu from '../../components/ui/SelectMenu/SelectMenu'
 import './ExplorePage.css'
 
 const DISCOUNT_OPTIONS = ['10', '20', '30', '50']
-const CATEGORY_OPTIONS = ['all', 'clothing', 'shoes']
+const CATEGORY_OPTIONS = ['all',  'women', 'kids']
 
 function useDebounce(value, delay = 300) {
   const [v, setV] = useState(value)

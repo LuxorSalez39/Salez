@@ -1,23 +1,19 @@
-﻿-- SALEZ seed data migration (from frontend mock data)
--- Preserves existing sample content and relationships.
--- Safe to re-run: uses ON CONFLICT / WHERE NOT EXISTS to avoid duplicates.
--- Does NOT delete or overwrite unrelated existing data.
+﻿-- SALEZ seed data: women's wear, cosmetics and kids (Luxor)
+-- Re-runnable: uses ON CONFLICT so it can be applied over the previous seed.
+-- It REUSES the same ids as the old fashion/footwear seed, so the old sample
+-- rows are overwritten in place instead of left behind.
 --
 -- NOTES
--- 1) This assumes tables/columns match the frontend Supabase services:
+-- 1) Assumes tables/columns match the frontend Supabase services:
 --    locations, categories, stores, store_categories, deals, promotions.
--- 2) If your IDs are UUIDs, the explicit IDs below are deterministic UUIDs.
--- 3) Image URLs are left NULL here because mock images are local frontend assets.
---    After uploading to storage/CDN, update image_url/logo_url/cover_url.
+-- 2) Image URLs are NULL. Upload images, then set image_url/logo_url/cover_url.
+-- 3) Deal dates are set for December 2026 onward so the deals are active.
 -- 4) Run after schema creation.
 
 begin;
 
--- Ensure required extension for gen_random_uuid() if needed (optional).
--- create extension if not exists pgcrypto;
-
 -- ---------------------------------------------------------------------------
--- Locations
+-- Locations (unchanged)
 -- ---------------------------------------------------------------------------
 insert into public.locations (id, name_en, name_ar, latitude, longitude)
 values
@@ -33,20 +29,26 @@ on conflict (id) do update set
   longitude = excluded.longitude;
 
 -- ---------------------------------------------------------------------------
--- Categories
+-- Categories: Women, Cosmetics, Kids
+-- (id ...201 was Men and becomes Cosmetics; id ...204 was Shoes and is retired)
 -- ---------------------------------------------------------------------------
 insert into public.categories (id, name_en, name_ar, slug, image_url, display_order, is_active)
 values
-  ('22222222-2222-4222-8222-222222222201', 'Men',   'رجالي',  'men',   null, 1, true),
-  ('22222222-2222-4222-8222-222222222202', 'Women', 'حريمي',  'women', null, 2, true),
-  ('22222222-2222-4222-8222-222222222203', 'Kids',  'أطفال',  'kids',  null, 3, true),
-  ('22222222-2222-4222-8222-222222222204', 'Shoes', 'أحذية',  'shoes', null, 4, true)
+  ('22222222-2222-4222-8222-222222222202', 'Women',     'حريمي',           'women',     null, 1, true),
+  ('22222222-2222-4222-8222-222222222201', 'Cosmetics', 'مستحضرات تجميل',  'cosmetics', null, 2, true),
+  ('22222222-2222-4222-8222-222222222203', 'Kids',      'أطفال',           'kids',      null, 3, true)
 on conflict (id) do update set
   name_en = excluded.name_en,
   name_ar = excluded.name_ar,
   slug = excluded.slug,
   display_order = excluded.display_order,
   is_active = excluded.is_active;
+
+-- Retire Shoes. Deactivated rather than deleted so any rows of your own that
+-- still point at it do not break. Delete it by hand once nothing uses it.
+update public.categories
+set is_active = false
+where id = '22222222-2222-4222-8222-222222222204';
 
 -- ---------------------------------------------------------------------------
 -- Stores
@@ -66,27 +68,27 @@ values
     null, null, '+20 100 555 0101', '201005550101',
     'Karnak Street, Luxor', 'شارع الكرنك، الأقصر',
     '11111111-1111-4111-8111-111111111101', 25.7188, 32.6573,
-    'active', true, '2026-04-20T10:00:00Z'
+    'active', true, '2026-12-01T10:00:00Z'
   ),
   (
     '33333333-3333-4333-8333-333333333302',
-    'Luxor Kicks', 'الأقصر كيكس', 'luxor-kicks',
-    'Athletic and casual footwear from top brands at competitive prices.',
-    'أحذية رياضية وكاجوال من أفضل الماركات بأسعار منافسة.',
+    'Rose Beauty', 'روز بيوتي', 'rose-beauty',
+    'Skincare, makeup and fragrance from trusted brands at friendly prices.',
+    'عناية بالبشرة ومكياج وعطور من ماركات موثوقة بأسعار مناسبة.',
     null, null, '+20 100 555 0102', '201005550102',
     'Nile Corniche, Luxor', 'كورنيش النيل، الأقصر',
     '11111111-1111-4111-8111-111111111102', 25.6969, 32.6396,
-    'active', true, '2026-04-20T10:00:00Z'
+    'active', true, '2026-12-01T10:00:00Z'
   ),
   (
     '33333333-3333-4333-8333-333333333303',
-    'Pharaoh Style', 'فرعون ستايل', 'pharaoh-style',
-    'Classic and casual menswear with refined details.',
-    'ملابس رجالي كلاسيك وكاجوال بتفاصيل أنيقة.',
+    'Glow Luxor', 'جلو الأقصر', 'glow-luxor',
+    'Everyday beauty essentials, perfumes and gift sets.',
+    'أساسيات الجمال اليومية والعطور وأطقم الهدايا.',
     null, null, '+20 100 555 0103', '201005550103',
     'TV Street, Downtown, Luxor', 'شارع التليفزيون، وسط البلد، الأقصر',
     '11111111-1111-4111-8111-111111111105', 25.6872, 32.6396,
-    'active', false, '2026-04-20T10:00:00Z'
+    'active', false, '2026-12-01T10:00:00Z'
   ),
   (
     '33333333-3333-4333-8333-333333333304',
@@ -96,17 +98,17 @@ values
     null, null, '+20 100 555 0104', '201005550104',
     'Khaled Ibn El Walid St, East Bank, Luxor', 'شارع خالد بن الوليد، البر الشرقي، الأقصر',
     '11111111-1111-4111-8111-111111111103', 25.7006, 32.6421,
-    'active', false, '2026-04-20T10:00:00Z'
+    'active', true, '2026-12-01T10:00:00Z'
   ),
   (
     '33333333-3333-4333-8333-333333333305',
-    'Golden Sandal', 'جولدن صندل', 'golden-sandal',
-    'Carefully crafted premium leather shoes and sandals.',
-    'أحذية وصنادل جلد فاخرة مصنوعة بعناية.',
+    'Mini Bloom', 'ميني بلوم', 'mini-bloom',
+    'Dresses, sets and everyday wear for girls and boys.',
+    'فساتين وأطقم وملابس يومية للبنات والأولاد.',
     null, null, '+20 100 555 0105', '201005550105',
     'West Bank, Luxor', 'البر الغربي، الأقصر',
     '11111111-1111-4111-8111-111111111104', 25.7000, 32.6200,
-    'active', true, '2026-04-20T10:00:00Z'
+    'active', false, '2026-12-01T10:00:00Z'
   ),
   (
     '33333333-3333-4333-8333-333333333306',
@@ -116,7 +118,7 @@ values
     null, null, '+20 100 555 0106', '201005550106',
     'Luxor Souk, Downtown', 'سوق الأقصر، وسط البلد',
     '11111111-1111-4111-8111-111111111105', 25.6985, 32.6425,
-    'active', false, '2026-04-20T10:00:00Z'
+    'active', false, '2026-12-01T10:00:00Z'
   )
 on conflict (id) do update set
   name_en = excluded.name_en,
@@ -136,14 +138,26 @@ on conflict (id) do update set
 
 -- ---------------------------------------------------------------------------
 -- Store categories (many-to-many)
+-- The old links are removed first, because "on conflict do nothing" would
+-- otherwise keep the old Men/Shoes links next to the new ones.
 -- ---------------------------------------------------------------------------
+delete from public.store_categories
+where store_id in (
+  '33333333-3333-4333-8333-333333333301',
+  '33333333-3333-4333-8333-333333333302',
+  '33333333-3333-4333-8333-333333333303',
+  '33333333-3333-4333-8333-333333333304',
+  '33333333-3333-4333-8333-333333333305',
+  '33333333-3333-4333-8333-333333333306'
+);
+
 insert into public.store_categories (store_id, category_id)
 values
   ('33333333-3333-4333-8333-333333333301', '22222222-2222-4222-8222-222222222202'), -- Nile Fashion House -> Women
-  ('33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222204'), -- Luxor Kicks -> Shoes
-  ('33333333-3333-4333-8333-333333333303', '22222222-2222-4222-8222-222222222201'), -- Pharaoh Style -> Men
+  ('33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222201'), -- Rose Beauty -> Cosmetics
+  ('33333333-3333-4333-8333-333333333303', '22222222-2222-4222-8222-222222222201'), -- Glow Luxor -> Cosmetics
   ('33333333-3333-4333-8333-333333333304', '22222222-2222-4222-8222-222222222203'), -- Little Nile -> Kids
-  ('33333333-3333-4333-8333-333333333305', '22222222-2222-4222-8222-222222222204'), -- Golden Sandal -> Shoes
+  ('33333333-3333-4333-8333-333333333305', '22222222-2222-4222-8222-222222222203'), -- Mini Bloom -> Kids
   ('33333333-3333-4333-8333-333333333306', '22222222-2222-4222-8222-222222222202')  -- Souk Chic -> Women
 on conflict do nothing;
 
@@ -157,53 +171,56 @@ insert into public.deals (
   starts_at, ends_at, is_active, is_featured, created_at
 )
 values
-  ('44444444-4444-4444-8444-444444444401', '33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111102', 'discount', 'men',
-   'Air Street Sneakers', 'سنيكرز إير ستريت', 'Comfortable street sneakers with a modern look.', 'سنيكرز ستريت مريح بتصميم عصري.',
-   null, 2799, 1899, 32, '2026-05-01T00:00:00Z', null, true, true, '2026-05-01T00:00:00Z'),
+  -- Cosmetics
+  ('44444444-4444-4444-8444-444444444401', '33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111102', 'discount', 'women',
+   'Hydrating Face Serum', 'سيروم ترطيب للوجه', 'Lightweight serum for all-day hydration and a fresh glow.', 'سيروم خفيف يرطب البشرة طوال اليوم ويمنحها نضارة.',
+   null, 1299, 849, 35, '2026-12-01T00:00:00Z', null, true, true, '2026-12-01T00:00:00Z'),
 
-  ('44444444-4444-4444-8444-444444444402', '33333333-3333-4333-8333-333333333305', '22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111104', 'seasonal', 'men',
-   'Leather Comfort Loafers', 'لوفر جلد مريح', 'Premium leather loafers for everyday comfort.', 'لوفر جلد فاخر لراحة يومية.',
-   null, 2199, 1499, 32, '2026-04-28T00:00:00Z', '2026-05-20T23:59:59Z', true, true, '2026-04-28T00:00:00Z'),
+  ('44444444-4444-4444-8444-444444444402', '33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111102', 'bundle', 'women',
+   'Matte Lipstick Trio', 'طقم ثلاثة أحمر شفاه مات', 'Three long-wear matte shades in one set.', 'ثلاثة ألوان مات تدوم طويلًا في طقم واحد.',
+   null, 899, 579, 36, '2026-12-01T00:00:00Z', null, true, true, '2026-12-02T00:00:00Z'),
 
-  ('44444444-4444-4444-8444-444444444403', '33333333-3333-4333-8333-333333333303', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111105', 'discount', 'men',
-   'Classic Linen Shirt', 'قميص لينن كلاسيك', 'Light linen shirt with a clean classic fit.', 'قميص لينن خفيف بقصة كلاسيكية أنيقة.',
-   null, 1299, 799, 38, '2026-05-02T00:00:00Z', null, true, true, '2026-05-02T00:00:00Z'),
+  ('44444444-4444-4444-8444-444444444403', '33333333-3333-4333-8333-333333333303', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111105', 'bundle', 'women',
+   'Skincare Starter Set', 'طقم عناية بالبشرة للبداية', 'Cleanser, toner and moisturizer for a simple daily routine.', 'غسول وتونر ومرطب لروتين يومي بسيط.',
+   null, 1599, 999, 38, '2026-12-01T00:00:00Z', null, true, true, '2026-12-03T00:00:00Z'),
 
+  ('44444444-4444-4444-8444-444444444407', '33333333-3333-4333-8333-333333333303', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111105', 'seasonal', 'women',
+   'Eau de Parfum 50 ml', 'عطر أو دو بارفان 50 مل', 'A warm floral fragrance, a gift worth giving.', 'عطر زهري دافئ، هدية تستحق.',
+   null, 2499, 1699, 32, '2026-12-01T00:00:00Z', '2027-01-15T23:59:59Z', true, false, '2026-12-04T00:00:00Z'),
+
+  ('44444444-4444-4444-8444-444444444408', '33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111102', 'discount', 'women',
+   'Makeup Brush Set', 'طقم فرش مكياج', 'Soft, easy-to-clean brushes for face and eyes.', 'فرش ناعمة وسهلة التنظيف للوجه والعيون.',
+   null, 1199, 749, 38, '2026-12-02T00:00:00Z', null, true, false, '2026-12-02T00:00:00Z'),
+
+  -- Women
   ('44444444-4444-4444-8444-444444444404', '33333333-3333-4333-8333-333333333301', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111101', 'seasonal', 'women',
-   'Elegant Summer Dress', 'فستان صيفي أنيق', 'Elegant summer dress for warm-weather outings.', 'فستان صيفي أنيق للمشاوير والإطلالات اليومية.',
-   null, 1999, 1199, 40, '2026-04-25T00:00:00Z', '2026-05-18T23:59:59Z', true, true, '2026-04-25T00:00:00Z'),
+   'Elegant Evening Dress', 'فستان سهرة أنيق', 'Elegant dress for winter evenings and occasions.', 'فستان أنيق لسهرات الشتاء والمناسبات.',
+   null, 1999, 1199, 40, '2026-12-01T00:00:00Z', '2027-01-31T23:59:59Z', true, true, '2026-12-01T00:00:00Z'),
 
   ('44444444-4444-4444-8444-444444444405', '33333333-3333-4333-8333-333333333306', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111105', 'discount', 'women',
    'Embroidered Blouse', 'بلوزة مطرزة', 'Soft embroidered blouse with refined details.', 'بلوزة مطرزة ناعمة بتفاصيل أنيقة.',
-   null, 999, 649, 35, '2026-05-03T00:00:00Z', null, true, false, '2026-05-03T00:00:00Z'),
-
-  ('44444444-4444-4444-8444-444444444406', '33333333-3333-4333-8333-333333333304', '22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111103', 'bundle', 'kids',
-   'Kids Cotton Set', 'طقم أطفال قطني', 'Comfortable cotton set for kids.', 'طقم قطني مريح للأطفال.',
-   null, 799, 499, 38, '2026-05-04T00:00:00Z', null, true, false, '2026-05-04T00:00:00Z'),
-
-  ('44444444-4444-4444-8444-444444444407', '33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111102', 'discount', 'women',
-   'Running Performance Shoes', 'حذاء جري احترافي', 'Lightweight running shoes built for performance.', 'حذاء جري خفيف مصمم للأداء.',
-   null, 3299, 2199, 33, '2026-04-30T00:00:00Z', null, true, false, '2026-04-30T00:00:00Z'),
-
-  ('44444444-4444-4444-8444-444444444408', '33333333-3333-4333-8333-333333333303', '22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111105', 'seasonal', 'men',
-   'Smart Casual Blazer', 'بليزر كاجوال أنيق', 'Smart casual blazer for work and occasions.', 'بليزر كاجوال أنيق للعمل والمناسبات.',
-   null, 3999, 2499, 38, '2026-04-20T00:00:00Z', '2026-05-15T23:59:59Z', true, false, '2026-04-20T00:00:00Z'),
+   null, 999, 649, 35, '2026-12-03T00:00:00Z', null, true, false, '2026-12-03T00:00:00Z'),
 
   ('44444444-4444-4444-8444-444444444409', '33333333-3333-4333-8333-333333333301', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111101', 'bogo', 'women',
-   'Linen Wide-Leg Pants', 'بنطلون لينن واسع', 'Breathable wide-leg linen pants.', 'بنطلون لينن واسع ومريح.',
-   null, 1399, 899, 36, '2026-05-05T00:00:00Z', null, true, false, '2026-05-05T00:00:00Z'),
-
-  ('44444444-4444-4444-8444-444444444410', '33333333-3333-4333-8333-333333333305', '22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111104', 'discount', 'women',
-   'Handcrafted Leather Sandals', 'صندل جلد مصنوع يدويًا', 'Handcrafted leather sandals with premium finish.', 'صندل جلد مصنوع يدويًا بلمسة فاخرة.',
-   null, 1699, 1099, 35, '2026-05-06T00:00:00Z', null, true, false, '2026-05-06T00:00:00Z'),
-
-  ('44444444-4444-4444-8444-444444444411', '33333333-3333-4333-8333-333333333304', '22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111103', 'discount', 'kids',
-   'Kids Summer Sneakers', 'سنيكرز صيفي للأطفال', 'Light summer sneakers for kids.', 'سنيكرز صيفي خفيف للأطفال.',
-   null, 1099, 699, 36, '2026-05-01T00:00:00Z', null, true, false, '2026-05-01T00:00:00Z'),
+   'Wide-Leg Pants', 'بنطلون واسع', 'Comfortable wide-leg pants that work with everything.', 'بنطلون واسع ومريح يناسب كل الإطلالات.',
+   null, 1399, 899, 36, '2026-12-05T00:00:00Z', null, true, false, '2026-12-05T00:00:00Z'),
 
   ('44444444-4444-4444-8444-444444444412', '33333333-3333-4333-8333-333333333306', '22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111105', 'seasonal', 'women',
    'Modern Abaya Collection', 'عباية عصرية', 'Modern abaya with elegant details.', 'عباية عصرية بتفاصيل أنيقة.',
-   null, 2499, 1599, 36, '2026-04-29T00:00:00Z', null, true, true, '2026-04-29T00:00:00Z')
+   null, 2499, 1599, 36, '2026-12-01T00:00:00Z', null, true, true, '2026-12-01T00:00:00Z'),
+
+  -- Kids
+  ('44444444-4444-4444-8444-444444444406', '33333333-3333-4333-8333-333333333304', '22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111103', 'bundle', 'kids',
+   'Kids Cotton Set', 'طقم أطفال قطني', 'Comfortable cotton set for kids.', 'طقم قطني مريح للأطفال.',
+   null, 799, 499, 38, '2026-12-04T00:00:00Z', null, true, false, '2026-12-04T00:00:00Z'),
+
+  ('44444444-4444-4444-8444-444444444410', '33333333-3333-4333-8333-333333333305', '22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111104', 'seasonal', 'kids',
+   'Girls Party Dress', 'فستان بنات للمناسبات', 'A soft, twirl-ready dress for parties and family gatherings.', 'فستان ناعم وواسع للحفلات والتجمعات العائلية.',
+   null, 1099, 699, 36, '2026-12-01T00:00:00Z', '2027-01-15T23:59:59Z', true, false, '2026-12-05T00:00:00Z'),
+
+  ('44444444-4444-4444-8444-444444444411', '33333333-3333-4333-8333-333333333304', '22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111103', 'discount', 'kids',
+   'Kids Winter Hoodie', 'هودي شتوي للأطفال', 'Warm, soft hoodie for school and play.', 'هودي دافئ وناعم للمدرسة واللعب.',
+   null, 649, 429, 34, '2026-12-01T00:00:00Z', null, true, false, '2026-12-06T00:00:00Z')
 on conflict (id) do update set
   store_id = excluded.store_id,
   category_id = excluded.category_id,
@@ -223,7 +240,7 @@ on conflict (id) do update set
   is_featured = excluded.is_featured;
 
 -- ---------------------------------------------------------------------------
--- Promotions (optional/homepage carousel)
+-- Promotions (homepage carousel)
 -- ---------------------------------------------------------------------------
 insert into public.promotions (
   id, store_id, title_en, title_ar, description_en, description_ar,
@@ -233,32 +250,32 @@ values
   (
     '55555555-5555-4555-8555-555555555501',
     '33333333-3333-4333-8333-333333333301',
-    'Summer savings on selected women''s styles',
-    'تخفيضات الصيف على تشكيلة حريمي مختارة',
+    'Winter savings on selected women''s styles',
+    'تخفيضات الشتاء على تشكيلة حريمي مختارة',
     'Elegant pieces from Nile Fashion House at can''t-miss prices.',
     'قطع أنيقة من نايل فاشون هاوس بأسعار لا تُفوّت.',
     'Up to 50% off', 'خصم حتى 50%',
-    null, true, 1, '2026-05-01T00:00:00Z'
+    null, true, 1, '2026-12-01T00:00:00Z'
   ),
   (
     '55555555-5555-4555-8555-555555555502',
     '33333333-3333-4333-8333-333333333302',
-    'Deals on the most wanted sneakers',
-    'عروض السنيكرز الأكثر طلبًا',
-    'Pick your favorite athletic pair from Luxor Kicks.',
-    'اختار حذاءك الرياضي المفضل من الأقصر كيكس.',
-    'Buy 1 Get 1', 'اشتري 1 واحصل على 1',
-    null, true, 2, '2026-05-01T00:00:00Z'
+    'Glow up for less',
+    'جمال أكتر بسعر أحلى',
+    'Skincare and makeup picks from Rose Beauty.',
+    'اختيارات عناية بالبشرة ومكياج من روز بيوتي.',
+    'Bundle deals', 'عروض الأطقم',
+    null, true, 2, '2026-12-01T00:00:00Z'
   ),
   (
     '55555555-5555-4555-8555-555555555503',
-    '33333333-3333-4333-8333-333333333303',
-    'Menswear elegance, better priced',
-    'أناقة رجالي بسعر أفضل',
-    'Selected shirts and blazers from Pharaoh Style.',
-    'قمصان وبليزرات مختارة من فرعون ستايل.',
-    'End of season sale', 'تخفيضات نهاية الموسم',
-    null, true, 3, '2026-05-01T00:00:00Z'
+    '33333333-3333-4333-8333-333333333304',
+    'Cozy picks for little ones',
+    'اختيارات دافئة للصغار',
+    'Selected winter sets and hoodies from Little Nile.',
+    'أطقم وهوديز شتوية مختارة من ليتل نايل.',
+    'Kids sale', 'تخفيضات الأطفال',
+    null, true, 3, '2026-12-01T00:00:00Z'
   )
 on conflict (id) do update set
   store_id = excluded.store_id,

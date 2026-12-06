@@ -15,9 +15,9 @@ export const translations = {
     },
     home: {
       location: 'من قلب الأقصر',
-      heroTitle: 'ستايلك المفضل، بسعر أحلى.',
+      heroTitle: 'كل اللي تحبه، بسعر أحلى.',
       heroSubtitle:
-        'اكتشف أفضل عروض الأزياء والأحذية من متاجر الأقصر المحلية. قارن الخصومات، تعرّف على المتاجر، وتواصل معها مباشرة.',
+        'اكتشف أفضل عروض أزياء الحريمي ومستحضرات التجميل وملابس الأطفال من متاجر الأقصر المحلية. قارن الخصومات، تعرّف على المتاجر، وتواصل معها مباشرة.',
       heroPrimary: 'اكتشف العروض',
       heroSecondary: 'تصفح المتاجر',
       searchTitle: 'ابحث عن عرضك القادم',
@@ -33,7 +33,7 @@ export const translations = {
       storesCta: 'كل المتاجر',
       closingTitle: 'الصفقة الحلوة أقرب مما تتخيل.',
       closingSubtitle:
-        'تصفح أحدث العروض من متاجر الملابس والأحذية في الأقصر ووفّر على كل قطعة تحبها.',
+        'تصفح أحدث عروض أزياء الحريمي ومستحضرات التجميل وملابس الأطفال في الأقصر ووفّر على كل قطعة تحبها.',
       closingCta: 'اكتشف العروض',
       promoCta: 'عرض التفاصيل',
     },
@@ -58,7 +58,7 @@ export const translations = {
     },
     stores: {
       title: 'اكتشف متاجر الأقصر',
-      subtitle: 'متاجر محلية مختارة للأزياء والأحذية مع عروض نشطة وتواصل مباشر.',
+      subtitle: 'متاجر محلية مختارة لأزياء الحريمي ومستحضرات التجميل وملابس الأطفال مع عروض نشطة وتواصل مباشر.',
       count: 'متجر',
       searchPlaceholder: 'ابحث باسم المتجر...',
       viewStore: 'عرض المتجر',
@@ -108,17 +108,15 @@ export const translations = {
       min: 'من',
       max: 'إلى',
       apply: 'تطبيق',
-      men: 'رجالي',
       women: 'حريمي',
+      cosmetics: 'مستحضرات تجميل',
       kids: 'أطفال',
-      shoes: 'أحذية',
     },
     categories: {
       all: 'الكل',
-      men: 'ملابس رجالية',
       women: 'ملابس حريمية',
+      cosmetics: 'مستحضرات التجميل',
       kids: 'ملابس أطفال',
-      shoes: 'أحذية',
     },
     common: {
       loading: 'جاري التحميل...',
@@ -145,9 +143,9 @@ export const translations = {
     },
     home: {
       location: 'From the heart of Luxor',
-      heroTitle: 'Your favorite style, for less.',
+      heroTitle: 'Everything you love, for less.',
       heroSubtitle:
-        'Discover the best fashion and footwear deals from local stores in Luxor. Compare discounts, explore stores, and contact them directly.',
+        'Discover the best deals on women\'s fashion, cosmetics and kids\' wear from local stores in Luxor. Compare discounts, explore stores, and contact them directly.',
       heroPrimary: 'Explore deals',
       heroSecondary: 'Browse stores',
       searchTitle: 'Find your next deal',
@@ -163,7 +161,7 @@ export const translations = {
       storesCta: 'All stores',
       closingTitle: 'A great deal is closer than you think.',
       closingSubtitle:
-        'Browse the latest clothing and footwear offers in Luxor and save on every piece you love.',
+        'Browse the latest women\'s fashion, cosmetics and kids\' wear offers in Luxor and save on everything you love.',
       closingCta: 'Explore deals',
       promoCta: 'View details',
     },
@@ -188,7 +186,7 @@ export const translations = {
     },
     stores: {
       title: 'Discover Luxor stores',
-      subtitle: 'Curated local fashion and footwear stores with active offers and direct contact.',
+      subtitle: 'Curated local stores for women\'s fashion, cosmetics and kids\' wear with active offers and direct contact.',
       count: 'stores',
       searchPlaceholder: 'Search by store name...',
       viewStore: 'View store',
@@ -239,17 +237,15 @@ export const translations = {
       min: 'Min',
       max: 'Max',
       apply: 'Apply',
-      men: 'Men',
       women: 'Women',
+      cosmetics: 'Cosmetics',
       kids: 'Kids',
-      shoes: 'Shoes',
     },
     categories: {
       all: 'All',
-      men: "Men's clothing",
-      women: "Women's clothing",
-      kids: "Kids' clothing",
-      shoes: 'Shoes',
+      women: "Women's wear",
+      cosmetics: 'Cosmetics',
+      kids: "Kids' wear",
     },
     common: {
       loading: 'Loading...',

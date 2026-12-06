@@ -1,26 +1,38 @@
 /* ==========================================================================
-   SALEZ ??" Design tokens
+   SALEZ — Design tokens
    ========================================================================== */
 
 :root {
-  /* Brand palette -------------------------------------------------------- */
-  --color-espresso: #171614;
-  --color-ivory: #f8f6f1;
-  --color-sand: #e9e1d5;
-  --color-gold: #b89562;
-  --color-burgundy: #963f43;
+  /* Brand palette: soft, premium, a little playful ----------------------- */
+  --color-plum: #3a1f33;        /* ink / primary action */
+  --color-petal: #fff8f8;       /* page background */
+  --color-blush: #f8e0e5;       /* soft surfaces */
+  --color-rose: #e58aa5;        /* signature accent */
+  --color-raspberry: #b81d4f;   /* sale / price drops */
+
+  /* Category accents: women, cosmetics, kids */
+  --color-orchid: #c9a3e0;      /* cosmetics */
+  --color-butter: #ffd36b;      /* kids */
+  --color-mint: #8fd6c0;        /* kids / success-adjacent */
+
+  /* Legacy aliases so existing component CSS keeps working */
+  --color-espresso: var(--color-plum);
+  --color-ivory: var(--color-petal);
+  --color-sand: var(--color-blush);
+  --color-gold: var(--color-rose);
+  --color-burgundy: var(--color-raspberry);
 
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-gray-100: #f3f2ef;
-  --color-gray-200: #e5e2dc;
-  --color-gray-400: #a8a39a;
-  --color-gray-600: #777168;
-  --color-gray-800: #37342f;
+  --color-gray-100: #f8f1f3;
+  --color-gray-200: #ecdfe3;
+  --color-gray-400: #b09ba4;
+  --color-gray-600: #7a6670;
+  --color-gray-800: #3d2c36;
 
-  --color-success: #47765a;
-  --color-warning: #b98535;
-  --color-error: #b84a45;
+  --color-success: #3f8061;
+  --color-warning: #c28a2e;
+  --color-error: #c23a4b;
 
   /* Spacing -------------------------------------------------------------- */
   --space-1: 0.25rem;
@@ -36,10 +48,10 @@
   --space-20: 5rem;
 
   /* Radii ---------------------------------------------------------------- */
-  --radius-sm: 4px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
   --radius-full: 9999px;
 
   /* Layout --------------------------------------------------------------- */
@@ -72,7 +84,7 @@
   --focus-ring-offset: 3px;
 
   /* Typography ----------------------------------------------------------- */
-  --font-heading: 'Instrument Sans', 'Manrope', system-ui, -apple-system,
+  --font-heading: 'Bricolage Grotesque', 'Manrope', system-ui, -apple-system,
     BlinkMacSystemFont, sans-serif;
   --font-body: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont,
     sans-serif;

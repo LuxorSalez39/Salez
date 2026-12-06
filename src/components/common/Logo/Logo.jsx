@@ -1,17 +1,16 @@
 import wordmark from '../../../assets/salez-wordmark.png'
-import inverseWordmark from '../../../assets/salez-wordmark-inverse.png'
 import './Logo.css'
 
 /**
- * The supplied SALEZ wordmark.
+ * The SALEZ wordmark, recoloured with CSS so it always matches the theme.
  *
- * `variant` lets the logo sit on a known surface:
+ * The PNG is used as a mask and filled with a design token, so one image
+ * covers every surface. `variant`:
  * - auto: follows the active theme (default)
- * - default: for light/ivory surfaces
- * - inverse: for espresso/dark surfaces
+ * - default: for light surfaces (plum)
+ * - inverse: for dark surfaces (petal)
  *
- * The mark is never mirrored, cropped or distorted. Only the colour variant
- * changes so it stays legible on light and dark backgrounds.
+ * The mark is never mirrored, cropped or distorted.
  */
 export default function Logo({
   variant = 'auto',
@@ -24,36 +23,24 @@ export default function Logo({
     .filter(Boolean)
     .join(' ')
 
-  const images = (
-    <>
-      <img
-        className="logo__image logo__image--default"
-        src={wordmark}
-        alt=""
-        width="88"
-        height="30"
-      />
-      <img
-        className="logo__image logo__image--inverse"
-        src={inverseWordmark}
-        alt=""
-        width="88"
-        height="30"
-      />
-    </>
+  const mark = (
+    <span className="logo__mark" style={{ '--logo-src': `url(${wordmark})` }}>
+      {/* Invisible copy keeps the natural aspect ratio for layout */}
+      <img className="logo__image" src={wordmark} alt="" width="88" height="30" />
+    </span>
   )
 
   if (href) {
     return (
       <a className={classes} href={href} aria-label="SALEZ — Home" onClick={onClick}>
-        {images}
+        {mark}
       </a>
     )
   }
 
   return (
     <span className={classes} aria-hidden="true">
-      {images}
+      {mark}
     </span>
   )
 }

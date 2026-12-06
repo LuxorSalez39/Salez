@@ -1,7 +1,7 @@
 /* ==========================================================================
    SALEZ — Typography
-   Instrument Sans for editorial display, Manrope for UI and body, Alexandria
-   for Arabic. Sizes are fluid between the mobile and desktop values from the
+   Bricolage Grotesque for friendly editorial display, Manrope for UI and body,
+   Alexandria for Arabic. Sizes are fluid between the mobile and desktop values from the
    brand hierarchy.
    ========================================================================== */
 
@@ -119,7 +119,7 @@ small {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .eyebrow {
@@ -131,7 +131,7 @@ small {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-secondary);
 }
 

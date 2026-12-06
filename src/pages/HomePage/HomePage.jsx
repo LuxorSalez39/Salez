@@ -11,7 +11,7 @@ import WhatsAppShareButton from '../../components/common/WhatsAppShareButton/Wha
 import EmptyState from '../../components/common/EmptyState/EmptyState'
 import './HomePage.css'
 
-const PILLS = ['all', 'men', 'women', 'kids', 'shoes']
+const PILLS = ['all', 'women', 'kids', 'cosmatics']
 
 function HeroCarousel({ promotions = [], stores = [] }) {
   const { locale } = useLocale()
@@ -224,7 +224,7 @@ export default function HomePage() {
               const label = id === 'all' ? t('categories.all') : t(`categories.${id}`)
               const active = category === id
               return (
-                <button key={id} type="button" role="tab" aria-selected={active} className={`home-pill${active ? ' home-pill--active' : ''}`} onClick={() => setCategory(id)}>
+                <button key={id} type="button" data-category={id} role="tab" aria-selected={active} className={`home-pill${active ? ' home-pill--active' : ''}`} onClick={() => setCategory(id)}>
                   {label}
                 </button>
               )
@@ -237,7 +237,7 @@ export default function HomePage() {
 
       <section className="home-section">
         <div className="container">
-          <SectionHeading title={locale === 'ar' ? '???? ?????' : 'Featured Deals'} actions={<Button as={Link} to="/explore" variant="text">{locale === 'ar' ? '??? ????' : 'View all'}</Button>} />
+          <SectionHeading title={locale === 'ar' ? 'العـروض المميـزة' : 'Featured Deals'} actions={<Button as={Link} to="/explore" variant="text">{locale === 'ar' ? '??? ????' : 'View all'}</Button>} />
                     {loadError ? (
             <EmptyState title={locale === 'ar' ? '???? ????? ??????' : 'Could not load deals'} text={locale === 'ar' ? '???? ?? ??????? ?? ??? ????? ??????.' : 'Check your connection and reload the page.'} />
           ) : (
@@ -278,7 +278,7 @@ export default function HomePage() {
               <div className="home-drawer__group">
                 <label className="home-drawer__label">{t('filters.gender')}</label>
                 <div className="home-drawer__chips">
-                  {['all', 'men', 'women', 'kids'].map((v) => <button key={v} type="button" className={`chip${filters.gender === v ? ' chip--active' : ''}`} onClick={() => setFilters((f) => ({ ...f, gender: v }))}>{v === 'all' ? t('filters.all') : t(`categories.${v}`)}</button>)}
+                  {['all', 'women', 'kids', "cosmatics"].map((v) => <button key={v} type="button" className={`chip${filters.gender === v ? ' chip--active' : ''}`} onClick={() => setFilters((f) => ({ ...f, gender: v }))}>{v === 'all' ? t('filters.all') : t(`categories.${v}`)}</button>)}
                 </div>
               </div>
               <div className="home-drawer__group">
