@@ -181,6 +181,19 @@ create index idx_products_store on public.products(store_id);
 create index idx_products_category on public.products(category_id);
 create index idx_product_images_product on public.product_images(product_id, display_order);
 
+-- Push subscriptions (web push)
+create table public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  user_agent text,
+  locale text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------------------------
 -- 4) RLS + ADMIN HELPER
 -- ---------------------------------------------------------------------------
@@ -193,6 +206,7 @@ alter table public.store_categories enable row level security;
 alter table public.products enable row level security;
 alter table public.product_images enable row level security;
 alter table public.profiles enable row level security;
+alter table public.push_subscriptions enable row level security;
 
 -- Public read policies
 create policy "Public read active stores" on public.stores
@@ -220,7 +234,10 @@ create policy "Public read product_images" on public.product_images
   for select using (true);
 
 create policy "Users read own profile" on public.profiles
-  for select using (auth.uid() = id);
+  for select using (auth.uid() = id or public.is_admin());
+
+create policy "Admins update profiles" on public.profiles
+  for update using (public.is_admin()) with check (public.is_admin());
 
 -- Admin helper
 create or replace function public.is_admin()
@@ -240,6 +257,9 @@ create policy "Admins manage promotions" on public.promotions for all using (pub
 create policy "Admins manage store_categories" on public.store_categories for all using (public.is_admin()) with check (public.is_admin());
 create policy "Admins manage products" on public.products for all using (public.is_admin()) with check (public.is_admin());
 create policy "Admins manage product_images" on public.product_images for all using (public.is_admin()) with check (public.is_admin());
+create policy "Public insert push subscriptions" on public.push_subscriptions for insert with check (true);
+create policy "Public update own push subscription" on public.push_subscriptions for update using (true) with check (true);
+create policy "Admins read push subscriptions" on public.push_subscriptions for select using (public.is_admin());
 
 -- ---------------------------------------------------------------------------
 -- 5) SEED DATA (from supabase/seed.sql)

@@ -4,6 +4,7 @@ import { dealsService } from './dealsService'
 import { storesService } from './storesService'
 import { categoriesService } from './categoriesService'
 import { locationsService } from './locationsService'
+import { productsService } from './productsService'
 
 const cache = new Map()
 const TTL = 60_000
@@ -106,6 +107,28 @@ function mapPromotion(row) {
   }
 }
 
+
+function mapProduct(row) {
+  const images = Array.isArray(row.product_images) ? [...row.product_images].sort((a,b)=>(a.display_order??0)-(b.display_order??0)) : []
+  return {
+    id: row.id,
+    nameEn: row.name_en || '',
+    nameAr: row.name_ar || '',
+    descriptionEn: row.description_en || '',
+    descriptionAr: row.description_ar || '',
+    price: row.price ?? null,
+    image: images[0]?.image_url || '',
+    images: images.map((i)=>i.image_url).filter(Boolean),
+    storeId: row.store_id || row.store?.id || null,
+    storeNameEn: row.store?.name_en || '',
+    storeNameAr: row.store?.name_ar || '',
+    storeSlug: row.store?.slug || row.store?.id || null,
+    categoryId: row.category_id || row.category?.id || null,
+    categoryNameEn: row.category?.name_en || '',
+    categoryNameAr: row.category?.name_ar || '',
+    isActive: row.is_active !== false,
+  }
+}
 function mapCategory(row) {
   return {
     id: row.id, slug: row.slug || row.id, nameEn: row.name_en || '', nameAr: row.name_ar || '',
@@ -178,6 +201,23 @@ export const catalogService = {
       return Array.isArray(res?.items) ? res.items.map(mapDeal) : []
     }, []))
     return Array.isArray(data) ? data : []
+  },
+
+  async getDealById(id) {
+    return cached(`deal:${id}`, () => safe(async () => {
+      const row = await dealsService.getDealById(id)
+      return row ? mapDeal(row) : null
+    }, null))
+  },
+
+  async getProducts({ page = 1, pageSize = 24, search = '', storeId = null, categoryId = null } = {}) {
+    const key = `products:${page}:${pageSize}:${search}:${storeId || ''}:${categoryId || ''}`
+    const data = await cached(key, () => safe(async () => {
+      const res = await productsService.getActiveProducts({ page, pageSize, search, storeId, categoryId })
+      const items = Array.isArray(res?.items) ? res.items.map(mapProduct) : []
+      return { ...res, items }
+    }, { items: [], isEmpty: true, page, pageSize, totalCount: 0, totalPages: 1, hasNextPage: false, hasPrevPage: false }))
+    return data
   },
 
   async getCategories() {

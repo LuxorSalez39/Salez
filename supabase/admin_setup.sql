@@ -115,3 +115,37 @@ DO $$ BEGIN
     create policy "Admins manage product_images" on public.product_images for all using (public.is_admin()) with check (public.is_admin());
   end if;
 END $$;
+
+
+-- Profiles: allow admins to list/update roles (needed for admin user management UI)
+drop policy if exists "Admins read profiles" on public.profiles;
+create policy "Admins read profiles" on public.profiles
+  for select using (public.is_admin() or auth.uid() = id);
+
+drop policy if exists "Admins update profiles" on public.profiles;
+create policy "Admins update profiles" on public.profiles
+  for update using (public.is_admin()) with check (public.is_admin());
+
+-- Push subscriptions (for web push backend)
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  user_agent text,
+  locale text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.push_subscriptions enable row level security;
+drop policy if exists "Public insert push subscriptions" on public.push_subscriptions;
+create policy "Public insert push subscriptions" on public.push_subscriptions
+  for insert with check (true);
+drop policy if exists "Public update own push subscription" on public.push_subscriptions;
+create policy "Public update own push subscription" on public.push_subscriptions
+  for update using (true) with check (true);
+drop policy if exists "Admins read push subscriptions" on public.push_subscriptions;
+create policy "Admins read push subscriptions" on public.push_subscriptions
+  for select using (public.is_admin());

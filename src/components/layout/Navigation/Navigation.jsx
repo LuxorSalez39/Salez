@@ -1,4 +1,4 @@
-import { Compass, Home, Map, Moon, Store, Sun, Languages } from 'lucide-react'
+import { Compass, Home, Map, Moon, Store, Sun, Languages, ShoppingBag } from 'lucide-react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useLocale } from '../../../context/LocaleContext'
 import { useTheme } from '../../../hooks/useTheme'
@@ -13,6 +13,7 @@ export default function Navigation() {
   const items = [
     { id: 'home', label: t('nav.home'), to: '/', icon: Home },
     { id: 'explore', label: t('nav.explore'), to: '/explore', icon: Compass },
+    { id: 'products', label: locale === 'ar' ? 'المنتجات' : 'Products', to: '/products', icon: ShoppingBag },
     { id: 'stores', label: t('nav.stores'), to: '/stores', icon: Store },
     { id: 'map', label: t('nav.map'), to: '/map', icon: Map },
   ]

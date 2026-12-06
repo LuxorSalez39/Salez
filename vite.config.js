@@ -12,4 +12,17 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('leaflet') || id.includes('react-leaflet')) return 'map-vendor'
+          if (id.includes('@supabase')) return 'supabase-vendor'
+          if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) return 'react-vendor'
+          if (id.includes('lucide-react') || id.includes('motion')) return 'ui-vendor'
+        },
+      },
+    },
+  },
 })

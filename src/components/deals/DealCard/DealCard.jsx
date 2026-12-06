@@ -9,6 +9,7 @@ import './DealCard.css'
 const FALLBACK_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8E0E5"/><stop offset="100%" stop-color="#EFC9D3"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#B5617F" font-family="Arial,sans-serif" font-size="28">SALEZ</text></svg>')
 
 export default function DealCard({
+  id,
   image,
   imageAlt,
   title,
@@ -36,8 +37,9 @@ export default function DealCard({
 
   const discountLabel =
     discount == null ? null : typeof discount === 'number' ? `-${discount}%` : discount
-  const Wrapper = to ? Link : 'a'
-  const wrapperProps = to ? { to } : { href: href || '#' }
+  const resolvedTo = to || (id ? `/deals/${id}` : null)
+  const Wrapper = resolvedTo ? Link : 'a'
+  const wrapperProps = resolvedTo ? { to: resolvedTo } : { href: href || '#' }
   const discountAmount = discountLabel ? String(discountLabel).replace('-', '') : ''
   const defaultShareText = locale === 'ar'
     ? `${discountAmount ? `خصم ${discountAmount}% على ` : ''}${title || 'العرض'}${store ? ` من ${store}` : ''}${price ? ` — ${price}` : ''}`

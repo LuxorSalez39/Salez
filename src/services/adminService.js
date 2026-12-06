@@ -122,4 +122,18 @@ export const adminService = {
     await db().from('product_images').delete().eq('product_id', id)
     return done(unwrapResult(await db().from('products').delete().eq('id', id).select('id').single(), 'Failed to delete product'))
   },
+
+  // ---------- USERS / PROFILES ----------
+  async listProfiles({ page = 1, pageSize = 50, search = '' } = {}) {
+    const { from, to, page: p, pageSize: s } = getPaginationRange(page, pageSize)
+    let q = db().from('profiles').select('id,full_name,role,created_at,updated_at', { count: 'exact' }).order('created_at', { ascending: false }).range(from, to)
+    if (search?.trim()) {
+      const term = `%${search.trim().replace(/[%_,]/g, ' ')}%`
+      q = q.or(`full_name.ilike.${term},role.ilike.${term},id.eq.${search.trim()}`)
+    }
+    return unwrapPagedResult(await q, p, s, 'Failed to load users')
+  },
+  async updateProfileRole(id, role) {
+    return done(unwrapResult(await db().from('profiles').update({ role, updated_at: new Date().toISOString() }).eq('id', id).select('id,full_name,role,created_at,updated_at').single(), 'Failed to update user role'))
+  },
 }

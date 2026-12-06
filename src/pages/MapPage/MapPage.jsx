@@ -1,149 +1,145 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Navigation, X, SlidersHorizontal, Phone, MessageCircle } from 'lucide-react'
-import { useLocale } from '../../context/LocaleContext'
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { Crosshair, MapPin, Phone, MessageCircle, Navigation as NavIcon } from 'lucide-react'
 import { catalogService } from '../../services/catalogService'
-import Button from '../../components/ui/Button/Button'
+import { useLocale } from '../../context/LocaleContext'
+import { InlineLoading } from '../../components/common/LoadingSkeleton/LoadingSkeleton'
 import './MapPage.css'
 
-const BOUNDS = { minLat: 25.67, maxLat: 25.74, minLng: 32.6, maxLng: 32.68 }
+const centerDefault = [25.6872, 32.6396] // Luxor
 
-function toPercent(lat, lng) {
-  const safeLat = typeof lat === 'number' ? lat : 25.7
-  const safeLng = typeof lng === 'number' ? lng : 32.64
-  const x = ((safeLng - BOUNDS.minLng) / (BOUNDS.maxLng - BOUNDS.minLng)) * 100
-  const y = ((BOUNDS.maxLat - safeLat) / (BOUNDS.maxLat - BOUNDS.minLat)) * 100
-  return { left: `${Math.min(92, Math.max(8, x))}%`, top: `${Math.min(88, Math.max(12, y))}%` }
+function makeIcon(color = '#b89562') {
+  const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="40" viewBox="0 0 24 34"><path fill="${color}" stroke="#fff" stroke-width="1.5" d="M12 1C6.5 1 2 5.5 2 11c0 7.5 10 21 10 21s10-13.5 10-21C22 5.5 17.5 1 12 1z"/><circle cx="12" cy="11" r="4.5" fill="#fff"/></svg>`)
+  return L.icon({ iconUrl: `data:image/svg+xml,${svg}`, iconSize: [28, 40], iconAnchor: [14, 40], popupAnchor: [0, -34] })
+}
+const storeIcon = makeIcon('#b89562')
+const dealIcon = makeIcon('#963f43')
+
+function Recenter({ center }) {
+  const map = useMap()
+  useEffect(() => { if (center) map.setView(center, map.getZoom(), { animate: true }) }, [center, map])
+  return null
 }
 
 export default function MapPage() {
-  const { locale, t } = useLocale()
-  const [category, setCategory] = useState('all')
+  const { locale } = useLocale(); const ar = locale === 'ar'
   const [stores, setStores] = useState([])
   const [deals, setDeals] = useState([])
-  const [categories, setCategories] = useState([])
-  const [selectedId, setSelectedId] = useState(null)
+  const [locations, setLocations] = useState([])
   const [loading, setLoading] = useState(true)
+  const [q, setQ] = useState('')
+  const [userPos, setUserPos] = useState(null)
+  const [activeId, setActiveId] = useState(null)
 
   useEffect(() => {
     let alive = true
     ;(async () => {
+      setLoading(true)
       try {
-        const [s, d, c] = await Promise.all([
-          catalogService.getStores(),
-          catalogService.getDeals(),
-          catalogService.getCategories(),
-        ])
+        const [s, d, l] = await Promise.all([catalogService.getStores(), catalogService.getDeals(), catalogService.getLocations()])
         if (!alive) return
-        setStores(Array.isArray(s) ? s : [])
-        setDeals(Array.isArray(d) ? d : [])
-        setCategories(Array.isArray(c) ? c : [])
-        setSelectedId((prev) => prev || (s?.[0]?.id ?? null))
-      } finally {
-        if (alive) setLoading(false)
-      }
+        setStores(s || []); setDeals(d || []); setLocations(l || [])
+      } finally { if (alive) setLoading(false) }
     })()
     return () => { alive = false }
   }, [])
 
-  const dealCountByStore = useMemo(() => {
-    const map = new Map()
-    deals.forEach((d) => {
-      if (d.isActive === false) return
-      map.set(d.storeId, (map.get(d.storeId) || 0) + 1)
+  const points = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    return (stores || []).filter((s) => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng))).filter((s) => {
+      if (!term) return true
+      const name = (ar ? (s.nameAr || s.nameEn) : (s.nameEn || s.nameAr)) || ''
+      return name.toLowerCase().includes(term)
+    }).map((s) => ({ ...s, lat: Number(s.lat), lng: Number(s.lng), dealCount: (deals || []).filter((d) => d.storeId === s.id && d.isActive !== false).length }))
+  }, [stores, deals, q, ar])
+
+  const active = points.find((p) => p.id === activeId) || points[0] || null
+  const mapCenter = userPos || (active ? [active.lat, active.lng] : centerDefault)
+
+  const locate = () => {
+    if (!navigator.geolocation) return
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setUserPos([pos.coords.latitude, pos.coords.longitude])
     })
-    return map
-  }, [deals])
-
-  const filtered = useMemo(
-    () => stores.filter((s) => s.isActive !== false).filter((s) => category === 'all' || (s.categoryId || s.category) === category),
-    [stores, category],
-  )
-
-  const selected = stores.find((s) => s.id === selectedId) || filtered[0] || null
-  const selectedDealsCount = selected ? (dealCountByStore.get(selected.id) || 0) : 0
-  const selectedName = selected ? (locale === 'ar' ? selected.nameAr : selected.nameEn || selected.name) : ''
-  const selectedAddress = selected ? (locale === 'ar' ? (selected.addressAr || selected.address) : selected.addressEn) : ''
-  const selectedMapsUrl = selected ? `https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}` : '#'
-  const selectedWhatsapp = selected?.whatsapp ? `https://wa.me/${String(selected.whatsapp).replace(/[^\d]/g, '')}?text=${encodeURIComponent(locale === 'ar' ? `مرحباً، رأيت ${selectedName} على SALEZ` : `Hi, I saw ${selectedName} on SALEZ`)}` : null
+  }
 
   return (
-    <div className="map-page">
-      <div className="container map-page__header">
-        <div>
-          <span className="eyebrow">{t('nav.map')}</span>
-          <h1 className="map-page__title">{t('map.title')}</h1>
-          <p className="map-page__subtitle">{t('map.subtitle')}</p>
-        </div>
-      </div>
-
-      <div className="container map-page__filters">
-        <SlidersHorizontal size={16} className="map-page__filters-icon" />
-        <button type="button" className={`chip${category === 'all' ? ' chip--active' : ''}`} onClick={() => setCategory('all')}>{t('map.allStores')}</button>
-        {categories.map((c) => (
-          <button key={c.id} type="button" className={`chip${category === c.id ? ' chip--active' : ''}`} onClick={() => setCategory(c.id)}>{locale === 'ar' ? c.nameAr : c.nameEn}</button>
-        ))}
-      </div>
-
-      <div className="container map-page__content">
-        <div className="map-page__map" role="region" aria-label={t('map.title')}>
-          <div className="map-canvas" dir="ltr">
-            <div className="map-canvas__bg">
-              <div className="map-canvas__grid" />
-              <div className="map-canvas__river" />
-              <div className="map-canvas__label map-canvas__label--east">{locale === 'ar' ? 'البر الشرقي' : 'East Bank'}</div>
-              <div className="map-canvas__label map-canvas__label--west">{locale === 'ar' ? 'البر الغربي' : 'West Bank'}</div>
-              <div className="map-canvas__label map-canvas__label--nile">{locale === 'ar' ? 'نهر النيل' : 'Nile River'}</div>
-            </div>
-            {!loading && filtered.map((s) => {
-              const pos = toPercent(s.lat, s.lng)
-              const isActive = selected?.id === s.id
-              const count = dealCountByStore.get(s.id) || 0
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`map-marker${isActive ? ' map-marker--active' : ''}${count > 0 ? ' map-marker--hot' : ''}`}
-                  style={{ left: pos.left, top: pos.top }}
-                  onClick={() => setSelectedId(s.id)}
-                  aria-label={locale === 'ar' ? s.nameAr : s.nameEn || s.name}
-                  aria-pressed={isActive}
-                  title={`${locale === 'ar' ? s.nameAr : s.nameEn || s.name} (${count})`}
-                >
-                  <MapPin size={isActive ? 28 : 22} strokeWidth={2} />
-                  <span className="map-marker__pulse" />
-                </button>
-              )
-            })}
-            <div className="map-canvas__note">{t('map.mapNote')}</div>
+    <main className="main-content">
+      <div className="container map-page">
+        <div className="map-page__header">
+          <div>
+            <span className="eyebrow">{ar ? '????? ??????' : 'Deals map'}</span>
+            <h1 className="text-page">{ar ? '????? ??????? ??? ???????' : 'Discover stores on the map'}</h1>
+            <p className="text-secondary">{ar ? '????? ?????? ?????? ??????? ??????? ?? ??????.' : 'Real map of store locations and deals in Luxor.'}</p>
+          </div>
+          <div className="map-page__actions">
+            <input className="input" placeholder={ar ? '???? ?? ????...' : 'Search store...'} value={q} onChange={(e)=>setQ(e.target.value)} />
+            <button className="button button--secondary" onClick={locate}><Crosshair size={16} /> {ar ? '?????' : 'My location'}</button>
           </div>
         </div>
 
-        <aside className={`map-page__preview${selected ? ' map-page__preview--open' : ''}`}>
-          {selected ? (
-            <div className="map-preview-card">
-              <button type="button" className="map-preview-card__close" onClick={() => setSelectedId(null)} aria-label={locale === 'ar' ? 'إغلاق' : 'Close'}><X size={18} /></button>
-              <img className="map-preview-card__image" src={selected.coverImage || selected.cover || selected.image} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-              <div className="map-preview-card__body">
-                <span className="eyebrow">{(() => { const id = selected.categoryId || selected.category; const c = categories.find(x => x.id===id || x.slug===id); if (c) return locale==='ar'?c.nameAr:c.nameEn; const tr = t(`categories.${id}`); return tr === `categories.${id}` ? '' : tr })()}</span>
-                <h2 className="map-preview-card__name" dir="auto">{selectedName}</h2>
-                <p className="map-preview-card__address"><MapPin size={14} /> <span dir="auto">{selectedAddress}</span></p>
-                <p className="map-preview-card__deals"><span className="map-preview-card__dot" /> {selectedDealsCount} {t('map.activeDeals')}</p>
-                <div className="map-preview-card__actions">
-                  <Button as={Link} to={`/stores/${selected.id}`} variant="primary" size="small" block>{t('map.viewStore')}</Button>
-                  <Button as="a" href={selectedMapsUrl} target="_blank" rel="noopener noreferrer" variant="secondary" size="small" block iconLeft={<Navigation size={16} />}>{t('map.directions')}</Button>
-                </div>
-                <div className="map-preview-card__contact">
-                  {selected.phone ? <a className="map-preview-card__contact-link" href={`tel:${selected.phone}`}><Phone size={15} /> <span dir="ltr">{selected.phone}</span></a> : null}
-                  {selectedWhatsapp ? <a className="map-preview-card__contact-link" href={selectedWhatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> <span>{t('stores.whatsapp')}</span></a> : null}
+        <div className="map-page__layout">
+          <div className="map-page__map card-surface">
+            {loading ? <div className="admin-empty"><InlineLoading label={ar?'???? ????? ???????...':'Loading map...'} /></div> : (
+              <MapContainer center={mapCenter} zoom={14} scrollWheelZoom className="map-page__leaflet">
+                <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <Recenter center={mapCenter} />
+                {userPos ? <CircleMarker center={userPos} radius={8} pathOptions={{ color: '#1a73e8', fillColor: '#1a73e8', fillOpacity: 0.9 }}><Popup>{ar?'?????':'Your location'}</Popup></CircleMarker> : null}
+                {points.map((s) => (
+                  <Marker key={s.id} position={[s.lat, s.lng]} icon={s.dealCount > 0 ? dealIcon : storeIcon} eventHandlers={{ click: () => setActiveId(s.id) }}>
+                    <Popup>
+                      <div style={{display:'grid', gap:6, minWidth:180}}>
+                        <strong>{ar ? (s.nameAr || s.nameEn) : (s.nameEn || s.nameAr)}</strong>
+                        <span>{ar ? (s.addressAr || s.addressEn || '') : (s.addressEn || s.addressAr || '')}</span>
+                        <span>{ar ? `???? ????: ${s.dealCount}` : `Active deals: ${s.dealCount}`}</span>
+                        <Link to={`/stores/${s.slug || s.id}`}>{ar?'??? ??????':'View store'}</Link>
+                      </div>
+                    </Popup>
+                  </Marker>
+                ))}
+              </MapContainer>
+            )}
+          </div>
+
+          <aside className="map-page__sidebar card-surface">
+            <div className="map-page__sidebar-head">
+              <h2 className="text-card">{ar ? '???????' : 'Stores'}</h2>
+              <span className="text-secondary">{points.length}</span>
+            </div>
+            <div className="map-page__list">
+              {points.map((s) => {
+                const name = ar ? (s.nameAr || s.nameEn) : (s.nameEn || s.nameAr)
+                const selected = active?.id === s.id
+                return (
+                  <button key={s.id} type="button" className={`map-page__item ${selected ? 'is-active' : ''}`} onClick={() => setActiveId(s.id)}>
+                    <div className="map-page__item-top">
+                      <span className="map-page__item-name">{name}</span>
+                      {s.dealCount > 0 ? <span className="admin-pill admin-pill--accent">{s.dealCount}</span> : null}
+                    </div>
+                    <span className="map-page__item-meta"><MapPin size={13} /> {ar ? (s.addressAr || s.addressEn || '??????') : (s.addressEn || s.addressAr || 'Luxor')}</span>
+                  </button>
+                )
+              })}
+              {!points.length && !loading ? <div className="admin-empty">{ar ? '?? ???? ????? ?????? ??? ???????.' : 'No stores with map locations.'}</div> : null}
+            </div>
+
+            {active ? (
+              <div className="map-page__preview">
+                <h3 className="text-card">{ar ? (active.nameAr || active.nameEn) : (active.nameEn || active.nameAr)}</h3>
+                <div className="map-page__preview-actions">
+                  <Link className="button button--primary button--small" to={`/stores/${active.slug || active.id}`}>{ar?'??? ??????':'Open store'}</Link>
+                  <a className="button button--secondary button--small" href={`https://www.google.com/maps/search/?api=1&query=${active.lat},${active.lng}`} target="_blank" rel="noreferrer"><NavIcon size={14}/> {ar?'???????':'Directions'}</a>
+                  {active.phone ? <a className="button button--secondary button--small" href={`tel:${active.phone}`}><Phone size={14}/></a> : null}
+                  {active.whatsapp ? <a className="button button--secondary button--small" href={`https://wa.me/${String(active.whatsapp).replace(/[^0-9+]/g,'')}`} target="_blank" rel="noreferrer"><MessageCircle size={14}/></a> : null}
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="map-preview-card"><div className="map-preview-card__body"><p className="text-secondary">{loading ? (locale === 'ar' ? 'جاري تحميل المتاجر...' : 'Loading stores...') : (locale === 'ar' ? 'اختر متجرًا من الخريطة.' : 'Select a store on the map.')}</p></div></div>
-          )}
-        </aside>
+            ) : null}
+          </aside>
+        </div>
       </div>
-    </div>
+    </main>
   )
 }

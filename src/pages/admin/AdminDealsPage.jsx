@@ -77,45 +77,44 @@ export default function AdminDealsPage() {
   const [locations, setLocations] = useState([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
+  const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [page, setPage] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const pageSize = 20
   const [modal, setModal] = useState(false)
   const [saving, setSaving] = useState(false)
   const [busyId, setBusyId] = useState(null)
   const [form, setForm] = useState(emptyDeal)
   const [editingId, setEditingId] = useState(null)
 
-  useEffect(() => {
-    let alive = true
-    ;(async () => {
-      setLoading(true)
-      try {
-        const [dRes, sRes, cRes, lRes] = await Promise.all([
-          adminService.listDeals({ page: 1, pageSize: 100, search: '', status: statusFilter }),
-          adminService.listStores({ page: 1, pageSize: 200 }),
-          adminService.listCategories(),
-          adminService.listLocations(),
-        ])
-        if (!alive) return
-        setDeals(dRes.items || [])
-        setStores(sRes.items || [])
-        setCategories(cRes || [])
-        setLocations(lRes || [])
-      } catch (e) { if (alive) toast.error(e.message) }
-      finally { if (alive) setLoading(false) }
-    })()
-    return () => { alive = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter])
+  useEffect(() => { const t = setTimeout(() => { setPage(1); setSearch(q.trim()) }, 350); return () => clearTimeout(t) }, [q])
+  useEffect(() => { setPage(1) }, [statusFilter])
 
-  const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase()
-    if (!term) return deals
-    return deals.filter((d) =>
-      [d.title_en, d.title_ar, d.store?.name_en, d.store?.name_ar].some((v) =>
-        String(v || '').toLowerCase().includes(term)
-      )
-    )
-  }, [deals, q])
+  const loadDeals = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
+    try {
+      const [dRes, sRes, cRes, lRes] = await Promise.all([
+        adminService.listDeals({ page, pageSize, search, status: statusFilter }),
+        stores.length ? Promise.resolve({ items: stores }) : adminService.listStores({ page: 1, pageSize: 200 }),
+        categories.length ? Promise.resolve(categories) : adminService.listCategories(),
+        locations.length ? Promise.resolve(locations) : adminService.listLocations(),
+      ])
+      setDeals(dRes.items || [])
+      setTotalCount(dRes.totalCount || 0)
+      setTotalPages(dRes.totalPages || 1)
+      if (!stores.length) setStores(sRes.items || [])
+      if (!categories.length) setCategories(cRes || [])
+      if (!locations.length) setLocations(lRes || [])
+    } catch (e) { toast.error(e.message) }
+    finally { if (!silent) setLoading(false) }
+  }
+
+  useEffect(() => { loadDeals() // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, search, statusFilter])
+
+  const filtered = deals
 
   const openNew = () => {
     setEditingId(null)
@@ -195,14 +194,9 @@ export default function AdminDealsPage() {
         is_active: Boolean(form.is_active), is_featured: Boolean(form.is_featured),
       }
       const saved = editingId ? await adminService.updateDeal(editingId, payload) : await adminService.createDeal(payload)
-      const nextRow = enrichDeal(saved, deals.find((x) => x.id === (saved?.id || editingId)) || {})
-      setDeals((prev) => {
-        const exists = prev.some((x) => x.id === nextRow.id)
-        if (exists) return prev.map((x) => (x.id === nextRow.id ? { ...x, ...nextRow } : x))
-        return [nextRow, ...prev]
-      })
       toast.success(ar ? '?? ??? ?????' : 'Deal saved')
       setModal(false)
+      await loadDeals({ silent: true })
     } catch (err) { toast.error(err.message) } finally { setSaving(false) }
   }
 
@@ -362,6 +356,14 @@ export default function AdminDealsPage() {
               })}
             </tbody>
           </table>
+        </div>
+        <div className="admin-pager">
+          <span className="admin-pager__info">{ar ? `????????: ${totalCount}` : `Total: ${totalCount}`}</span>
+          <div className="admin-pager__actions">
+            <button className="button button--secondary button--small" disabled={page<=1 || loading} onClick={()=>setPage(p=>p-1)}>{ar?'??????':'Previous'}</button>
+            <span className="admin-pager__page">{ar?`???? ${page} ?? ${totalPages}`:`Page ${page} of ${totalPages}`}</span>
+            <button className="button button--secondary button--small" disabled={page>=totalPages || loading} onClick={()=>setPage(p=>p+1)}>{ar?'??????':'Next'}</button>
+          </div>
         </div>
       </div>
 

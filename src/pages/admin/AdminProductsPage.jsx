@@ -16,22 +16,26 @@ export default function AdminProductsPage() {
   const [stores, setStores] = useState([]); const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const pageSize = 20
   const [modal, setModal] = useState(false); const [saving, setSaving] = useState(false); const [busyId, setBusyId] = useState(null)
   const [form, setForm] = useState(empty); const [editingId, setEditingId] = useState(null)
 
-  useEffect(() => {
-    let alive = true
-    ;(async () => {
-      setLoading(true)
-      try {
-        const [pRes, s, c] = await Promise.all([adminService.listProducts({ pageSize: 100, search: '' }), adminService.listStores({ pageSize: 100 }), adminService.listCategories()])
-        if (!alive) return
-        setItems(pRes.items || []); setStores(s.items || []); setCategories(c || [])
-      } catch (e) { if (alive) toast.error(e.message) } finally { if (alive) setLoading(false) }
-    })()
-    return () => { alive = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  useEffect(()=>{ const t=setTimeout(()=>{ setPage(1); setSearch(q.trim()) }, 350); return ()=>clearTimeout(t) },[q])
+  const loadProducts = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
+    try {
+      const [pRes, sRes, c] = await Promise.all([adminService.listProducts({ page, pageSize, search }), stores.length?Promise.resolve({items:stores}):adminService.listStores({ pageSize: 100 }), categories.length?Promise.resolve(categories):adminService.listCategories()])
+      setItems(pRes.items || []); setTotalCount(pRes.totalCount || 0); setTotalPages(pRes.totalPages || 1)
+      if (!stores.length) setStores(sRes.items || [])
+      if (!categories.length) setCategories(c || [])
+    } catch (e) { toast.error(e.message) } finally { if (!silent) setLoading(false) }
+  }
+  useEffect(() => { loadProducts() // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, search])
 
   const set = (k,v) => setForm(f=>({...f,[k]:v}))
   const openNew = () => { setEditingId(null); setForm(empty); setModal(true) }
@@ -59,17 +63,12 @@ export default function AdminProductsPage() {
       const payload = { name_en:form.name_en, name_ar:form.name_ar, description_en:form.description_en||null, description_ar:form.description_ar||null, price: form.price===''?null:Number(form.price), store_id:form.store_id||null, category_id:form.category_id||null, is_active:!!form.is_active }
       const imageUrls = form.images.map(s=>s.trim()).filter(Boolean)
       const saved = editingId ? await adminService.updateProduct(editingId, payload, imageUrls) : await adminService.createProduct(payload, imageUrls)
-      const next = enrich(saved, items.find((x)=>x.id === (saved?.id || editingId)) || {})
-      setItems((prev) => prev.some((x)=>x.id===next.id) ? prev.map((x)=>x.id===next.id?{...x,...next}:x) : [next, ...prev])
-      toast.success(ar?'?? ?????':'Saved'); setModal(false)
+      toast.success(ar?'?? ?????':'Saved'); setModal(false); await loadProducts({ silent: true })
     } catch (e2) { toast.error(e2.message) } finally { setSaving(false) }
   }
-  const remove = async (id) => { if (!confirm(ar?'??? ???????':'Delete this product?')) return; setBusyId(id); try { await adminService.deleteProduct(id); setItems((prev)=>prev.filter((x)=>x.id!==id)); toast.success(ar?'?? ?????':'Deleted') } catch(e){ toast.error(e.message) } finally { setBusyId(null) } }
+  const remove = async (id) => { if (!confirm(ar?'??? ???????':'Delete this product?')) return; setBusyId(id); try { await adminService.deleteProduct(id); toast.success(ar?'?? ?????':'Deleted'); await loadProducts({ silent: true }) } catch(e){ toast.error(e.message) } finally { setBusyId(null) } }
 
-  const filtered = items.filter((p) => {
-    const term = q.trim().toLowerCase(); if (!term) return true
-    return [p.name_en,p.name_ar,p.store?.name_en,p.store?.name_ar].some((v)=>String(v||'').toLowerCase().includes(term))
-  })
+  const filtered = items
 
   return (
     <div className="admin-page">
@@ -80,7 +79,7 @@ export default function AdminProductsPage() {
 
       <div className="admin-card">
         <div className="admin-card__header">
-          <h2 className="admin-card__title">{ar?'?? ????????':'All products'} ({filtered.length})</h2>
+          <h2 className="admin-card__title">{ar?'?? ????????':'All products'} ({totalCount})</h2>
           <div className="admin-toolbar"><input className="input" placeholder={ar?'???...':'Search...'} value={q} onChange={e=>setQ(e.target.value)} /></div>
         </div>
         <div className="admin-table-wrap">
@@ -104,6 +103,14 @@ export default function AdminProductsPage() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="admin-pager">
+          <span className="admin-pager__info">{ar ? `????????: ${totalCount}` : `Total: ${totalCount}`}</span>
+          <div className="admin-pager__actions">
+            <button className="button button--secondary button--small" disabled={page<=1 || loading} onClick={()=>setPage(p=>p-1)}>{ar?'??????':'Previous'}</button>
+            <span className="admin-pager__page">{ar?`???? ${page} ?? ${totalPages}`:`Page ${page} of ${totalPages}`}</span>
+            <button className="button button--secondary button--small" disabled={page>=totalPages || loading} onClick={()=>setPage(p=>p+1)}>{ar?'??????':'Next'}</button>
+          </div>
         </div>
       </div>
 

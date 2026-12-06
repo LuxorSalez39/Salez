@@ -1,5 +1,5 @@
 ﻿import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Store, Package, Tags, Percent, TicketPercent, LogOut, Menu, X, Globe } from 'lucide-react'
+import { LayoutDashboard, Store, Package, Tags, Percent, TicketPercent, LogOut, Menu, X, Globe, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../../../hooks/useAuth'
 import { useLocale } from '../../../context/LocaleContext'
@@ -15,11 +15,12 @@ const items = [
   { to: '/admin/products', icon: Package, key: 'products' },
   { to: '/admin/categories', icon: Percent, key: 'categories' },
   { to: '/admin/promotions', icon: TicketPercent, key: 'promotions' },
+  { to: '/admin/users', icon: Users, key: 'users' },
 ]
 
 const labels = {
-  en: { dashboard: 'Overview', stores: 'Stores', deals: 'Deals', products: 'Products', categories: 'Categories', promotions: 'Promotions', signOut: 'Sign out', admin: 'Admin Dashboard', viewSite: 'View site' },
-  ar: { dashboard: 'نظرة عامة', stores: 'المتاجر', deals: 'العروض', products: 'المنتجات', categories: 'التصنيفات', promotions: 'الحملات', signOut: 'تسجيل الخروج', admin: 'لوحة التحكم', viewSite: 'عرض الموقع' },
+  en: { dashboard: 'Overview', stores: 'Stores', deals: 'Deals', products: 'Products', categories: 'Categories', promotions: 'Promotions', users: 'Users', signOut: 'Sign out', admin: 'Admin Dashboard', viewSite: 'View site' },
+  ar: { dashboard: '???? ????', stores: '???????', deals: '??????', products: '????????', categories: '?????????', promotions: '?????????', users: '??????????', signOut: '????? ??????', admin: '???? ??????', viewSite: '??? ??????' },
 }
 
 export default function AdminLayout() {

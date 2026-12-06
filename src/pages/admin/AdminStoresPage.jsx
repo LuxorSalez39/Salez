@@ -34,6 +34,11 @@ export default function AdminStoresPage() {
   const [locations, setLocations] = useState([])
   const [loading, setLoading] = useState(true)
   const [q, setQ] = useState('')
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const pageSize = 20
   const [modal, setModal] = useState(false)
   const [saving, setSaving] = useState(false)
   const [busyId, setBusyId] = useState(null)
@@ -41,32 +46,31 @@ export default function AdminStoresPage() {
   const [editingId, setEditingId] = useState(null)
   const [slugTouched, setSlugTouched] = useState(false)
 
-  useEffect(() => {
-    let alive = true
-    ;(async () => {
-      setLoading(true)
-      try {
-        const [s, c, l] = await Promise.all([
-          adminService.listStores({ pageSize: 100 }),
-          adminService.listCategories(),
-          adminService.listLocations(),
-        ])
-        if (!alive) return
-        setItems(s.items || [])
-        setCategories(c || [])
-        setLocations(l || [])
-      } catch (e) { if (alive) toast.error(e.message) }
-      finally { if (alive) setLoading(false) }
-    })()
-    return () => { alive = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  useEffect(() => { const t = setTimeout(() => { setPage(1); setSearch(q.trim()) }, 350); return () => clearTimeout(t) }, [q])
 
-  const filtered = useMemo(() => {
-    const term = q.trim().toLowerCase()
-    if (!term) return items
-    return items.filter((s) => [s.name_en, s.name_ar, s.slug].some((v) => String(v || '').toLowerCase().includes(term)))
-  }, [items, q])
+  const loadStores = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
+    try {
+      const [sRes, c, l] = await Promise.all([
+        adminService.listStores({ page, pageSize, search }),
+        categories.length ? Promise.resolve(categories) : adminService.listCategories(),
+        locations.length ? Promise.resolve(locations) : adminService.listLocations(),
+      ])
+      setItems(sRes.items || [])
+      setTotalCount(sRes.totalCount || 0)
+      setTotalPages(sRes.totalPages || 1)
+      if (!categories.length) setCategories(c || [])
+      if (!locations.length) setLocations(l || [])
+    } catch (e) { toast.error(e.message) }
+    finally { if (!silent) setLoading(false) }
+  }
+
+  useEffect(() => {
+    loadStores()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, search])
+
+  const filtered = items
 
   const openNew = () => { setEditingId(null); setSlugTouched(false); setForm(empty); setModal(true) }
 
@@ -122,14 +126,9 @@ export default function AdminStoresPage() {
       const storeId = saved?.id || editingId
       if (storeId) await adminService.setStoreCategories(storeId, form.categoryIds)
 
-      const nextRow = enrichStore(saved, items.find((x) => x.id === storeId) || {})
-      setItems((prev) => {
-        const exists = prev.some((x) => x.id === nextRow.id)
-        if (exists) return prev.map((x) => (x.id === nextRow.id ? { ...x, ...nextRow } : x))
-        return [nextRow, ...prev]
-      })
       toast.success(ar ? '?? ?????' : 'Saved')
       setModal(false)
+      await loadStores({ silent: true })
     } catch (e2) {
       toast.error(e2.message)
     } finally {
@@ -142,8 +141,8 @@ export default function AdminStoresPage() {
     setBusyId(id)
     try {
       await adminService.deleteStore(id)
-      setItems((prev) => prev.filter((x) => x.id !== id))
       toast.success(ar ? '?? ?????' : 'Deleted')
+      await loadStores({ silent: true })
     } catch (e) { toast.error(e.message) }
     finally { setBusyId(null) }
   }
@@ -183,7 +182,7 @@ export default function AdminStoresPage() {
 
       <div className="admin-card">
         <div className="admin-card__header">
-          <h2 className="admin-card__title">{ar ? '?? ???????' : 'All stores'} ({filtered.length})</h2>
+          <h2 className="admin-card__title">{ar ? '?? ???????' : 'All stores'} ({totalCount})</h2>
           <div className="admin-toolbar">
             <input className="input" placeholder={ar ? '???...' : 'Search...'} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
@@ -233,6 +232,15 @@ export default function AdminStoresPage() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        <div className="admin-pager">
+          <span className="admin-pager__info">{ar ? `????????: ${totalCount}` : `Total: ${totalCount}`}</span>
+          <div className="admin-pager__actions">
+            <button className="button button--secondary button--small" disabled={page<=1 || loading} onClick={()=>setPage(p=>p-1)}>{ar?'??????':'Previous'}</button>
+            <span className="admin-pager__page">{ar?`???? ${page} ?? ${totalPages}`:`Page ${page} of ${totalPages}`}</span>
+            <button className="button button--secondary button--small" disabled={page>=totalPages || loading} onClick={()=>setPage(p=>p+1)}>{ar?'??????':'Next'}</button>
+          </div>
         </div>
       </div>
 
