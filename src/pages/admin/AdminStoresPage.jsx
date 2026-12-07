@@ -216,9 +216,11 @@ export default function AdminStoresPage() {
                       {s.status === 'active' ? (ar ? '???' : 'Active') : (ar ? '?????' : 'Suspended')}
                     </span>
                   </td>
-                  <td style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {s.is_verified ? <span className="admin-pill admin-pill--accent">{ar ? '????' : 'Verified'}</span> : null}
-                    {s.is_featured ? <span className="admin-pill admin-pill--success">{ar ? '????' : 'Featured'}</span> : null}
+                  <td>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {s.is_verified ? <span className="admin-pill admin-pill--accent">{ar ? '????' : 'Verified'}</span> : null}
+                      {s.is_featured ? <span className="admin-pill admin-pill--success">{ar ? '????' : 'Featured'}</span> : null}
+                    </div>
                   </td>
                   <td>
                     <div className="admin-table__actions">
